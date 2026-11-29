@@ -522,6 +522,10 @@ html.kb,html.kb body{overflow:hidden}
     <button class="btn primary" type="submit">Publier</button>
     <p class="err" id="bl-err"></p>
   </form></div></div>
+<div class="overlay" id="pf-ov" hidden><div class="sheet">
+  <div class="sheet-head"><h3 id="pf-n"></h3><button class="x" id="pf-x" type="button" aria-label="Fermer">×</button></div>
+  <div id="pf-b"></div>
+</div></div>
 <div id="toast" class="toast" role="status"></div>
 <script>
 (function () {
@@ -895,7 +899,7 @@ html.kb,html.kb body{overflow:hidden}
       await new Promise(r => setTimeout(r, 300));
       if (!r.found) bot.classList.add('none');
       const fig = (src, alt) => `<figure class="ans-fig"><img src="${esc(src)}" alt="${esc(alt)}" data-src="${esc(src)}"></figure>`;
-      bot.innerHTML = esc(r.answer) + (r.posts || []).map(p => { const phs = p.images || []; return `<div class="bl-card" style="margin:10px 0 0;white-space:normal">${phs.map(s => fig(s, p.title)).join('')}<span class="tag">${esc(p.kind)}</span>${p.finished ? ' <span class="tag">Terminé</span>' : ''}<h3>${esc(p.title)}</h3>${p.body ? `<p>${esc(p.body)}</p>` : ''}${p.kind === 'produit' ? shopHtml(p) : ''}<small style="margin-top:8px"><a href="#" class="srclink" data-q="${esc(p.title)}" data-k="${esc(p.kind)}">Source : blog de ${esc(p.author)}</a></small></div>`; }).join('') + (r.matches || []).map(m => `<div class="bl-card" style="margin:10px 0 0;white-space:normal">${m.avatar ? fig(m.avatar, m.name) : ''}<h3>${esc(m.name)}</h3><p style="margin:0 0 8px">${esc(m.note || '')}</p><div class="skills">${(m.skills || '').split(',').map(s => s.trim()).filter(Boolean).map(s => `<span class="tag">${esc(s)}</span>`).join('')}</div>${m.phone ? `<div class="pact"><a class="call" href="${telHref(m.phone)}">${esc(m.phone)}</a><a class="wa" href="${waHref(m.phone)}" target="_blank" rel="noopener">WhatsApp</a></div>` : (m.me ? '' : (m.req === 'pending' ? '<small>Demande envoyée, en attente de réponse.</small>' : (m.req === 'declined' ? '<small>Demande refusée.</small>' : `<button type="button" class="btn" data-ask="${esc(m.user_id)}">Demander à être contacté</button>`)))}<small style="margin-top:8px">Source : profil de ${esc(m.name)}</small></div>`).join('') + (!(r.posts || []).length && !(r.matches || []).length ? '<span class="src">Source : base de données NeXt (aucun résultat trouvé).</span>' : '');
+      bot.innerHTML = esc(r.answer) + (r.posts || []).map(p => { const phs = p.images || []; return `<div class="bl-card" style="margin:10px 0 0;white-space:normal">${phs.map(s => fig(s, p.title)).join('')}<span class="tag">${esc(p.kind)}</span>${p.finished ? ' <span class="tag">Terminé</span>' : ''}<h3>${esc(p.title)}</h3>${p.body ? `<p>${esc(p.body)}</p>` : ''}${p.kind === 'produit' ? shopHtml(p) : ''}<small style="margin-top:8px"><a href="#" class="srclink" data-q="${esc(p.title)}" data-k="${esc(p.kind)}">Source : blog de ${esc(p.author)}</a></small></div>`; }).join('') + (r.matches || []).map(m => `<div class="bl-card" style="margin:10px 0 0;white-space:normal">${m.avatar ? fig(m.avatar, m.name) : ''}<h3>${esc(m.name)}</h3><p style="margin:0 0 8px">${esc(m.note || '')}</p><div class="skills">${(m.skills || '').split(',').map(s => s.trim()).filter(Boolean).map(s => `<span class="tag">${esc(s)}</span>`).join('')}</div>${m.phone ? `<div class="pact"><a class="call" href="${telHref(m.phone)}">${esc(m.phone)}</a><a class="wa" href="${waHref(m.phone)}" target="_blank" rel="noopener">WhatsApp</a></div>` : (m.me ? '' : (m.req === 'pending' ? '<small>Demande envoyée, en attente de réponse.</small>' : (m.req === 'declined' ? '<small>Demande refusée.</small>' : `<button type="button" class="btn" data-ask="${esc(m.user_id)}">Demander à être contacté</button>`)))}<small style="margin-top:8px"><a href="#" class="proflink" data-n="${esc(m.name)}" data-av="${esc(m.avatar || '')}" data-note="${esc(m.note || '')}" data-sk="${esc(m.skills || '')}">Source : profil de ${esc(m.name)}</a></small></div>`).join('') + (!(r.posts || []).length && !(r.matches || []).length ? '<span class="src">Source : base de données NeXt (aucun résultat trouvé).</span>' : '');
     } catch (err) { bot.classList.add('none'); bot.textContent = 'NeXt est momentanément indisponible. Réessaie dans un instant.'; }
     thread.scrollTop = thread.scrollHeight;
     if (hadAtt.length && !visionUsed) bot.insertAdjacentHTML('beforeend', '<span class="src">Cette pièce jointe n’a pas pu être analysée : la réponse se base sur ton texte.</span>');
@@ -954,6 +958,15 @@ html.kb,html.kb body{overflow:hidden}
     const up = b.dataset.a === 'up';
     try { await api('/api/feedback', { method: 'POST', body: JSON.stringify({ kind: up ? 'compliment' : 'problème', message: (up ? '👍 Réponse utile' : '👎 Réponse pas utile') + ' — « ' + qtxt + ' »\nRéponse : ' + ans.slice(0, 220) }) }); toast('Merci pour ton avis'); } catch (er) { toast('Avis non envoyé'); }
   });
+
+  /* ---------- source d'une personne : profil ---------- */
+  thread.addEventListener('click', e => {
+    const a = e.target.closest('.proflink'); if (!a) return; e.preventDefault();
+    $('#pf-n').textContent = a.dataset.n;
+    $('#pf-b').innerHTML = (a.dataset.av ? `<img src="${esc(a.dataset.av)}" alt="" style="width:100%;max-height:360px;object-fit:contain;background:#111;border-radius:12px;margin-bottom:10px">` : '') + `<p>${esc(a.dataset.note)}</p><div class="skills">${(a.dataset.sk || '').split(',').map(s => s.trim()).filter(Boolean).map(s => `<span class="tag">${esc(s)}</span>`).join('')}</div><p class="muted" style="font-size:13px;margin-top:10px">Source : profil NeXt de ${esc(a.dataset.n)}</p>`;
+    $('#pf-ov').hidden = false;
+  });
+  $('#pf-x').addEventListener('click', () => { $('#pf-ov').hidden = true; });
 
   /* ---------- récents ---------- */
   const convKey = () => { try { return 'nx_convs_' + JSON.parse(localStorage.getItem('nx_sess')).user.id; } catch (e) { return 'nx_convs'; } };
