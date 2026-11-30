@@ -346,7 +346,7 @@ body:has(#view-chat.active.started){background:#000}
   <section id="view-exams" class="view">
     <div class="exams">
       <div class="exams-head">
-        <h2>Épreuves des années passées</h2>
+        <h2>School : sujets des années passées</h2>
         <button class="btn primary" id="exam-add">+ Ajouter</button>
       </div>
       <p style="margin:0 0 14px;padding:12px 14px;background:var(--soft);border-radius:12px;font-size:14px;color:var(--ink-2)">S’il vous plaît, prenez 2 minutes pour ajouter les épreuves de votre filière de l’année dernière si vous en avez, c’est important.</p>
@@ -392,7 +392,7 @@ body:has(#view-chat.active.started){background:#000}
     <div class="exams">
       <div class="exams-head"><h2>Blogs <button type="button" class="info" data-info="blog" aria-label="Information">i</button></h2><button class="btn primary" id="bl-new">+ Écrire</button></div>
       <input id="bl-q" type="hidden">
-      <div id="bl-tabs" style="display:flex;gap:8px;margin:12px 0;flex-wrap:wrap"><button type="button" class="navlink" data-t="chat">← Discussion</button><button type="button" class="navlink on" data-t="mine">Mon blog</button><button type="button" class="navlink" data-t="posts">Produit / service</button><button type="button" class="navlink" data-t="exam">Épreuves</button></div>
+      <div id="bl-tabs" style="display:flex;gap:8px;margin:12px 0;flex-wrap:wrap"><button type="button" class="navlink" data-t="chat">← Discussion</button><button type="button" class="navlink on" data-t="mine">Mon blog</button><button type="button" class="navlink" data-t="posts">Produit / service</button><button type="button" class="navlink" data-t="exam">School</button></div>
       <p id="bl-who" class="muted" style="margin:0 0 12px" hidden></p>
       <div id="bl-list"></div>
     </div>
@@ -464,18 +464,13 @@ body:has(#view-chat.active.started){background:#000}
       <label>Numéro de téléphone<input id="u-phone" type="tel" placeholder="+227 90 00 00 00" autocomplete="tel" required></label>
       <label>Visibilité du numéro <button type="button" class="info" data-info="phone" aria-label="Information">i</button><select id="u-phonevis"><option value="0">Privé : visible seulement si j’accepte une demande</option><option value="1">Public : visible par tous les membres</option></select></label>
       <label>Recherche par mon nom <button type="button" class="info" data-info="namesearch" aria-label="Information">i</button><select id="u-namesearch"><option value="1">Autorisée : on peut me trouver avec mon nom et voir mon profil complet</option><option value="0">Non autorisée : seulement par mes compétences, avec peu d’infos</option></select></label>
-      <label>Sexe
-        <select id="u-gender" required>
-          <option value="">Choisir</option>
-          <option value="homme">Homme</option>
-          <option value="femme">Femme</option>
-        </select>
-      </label>
+      <label>Profession : ce que vous faites<input id="u-profession" placeholder="Ex. : couturière, commerçant, enseignant…" autocomplete="off" required></label>
+      <div id="prof-chips" style="display:flex;gap:8px;flex-wrap:wrap;margin:-4px 0 4px"><button type="button" class="chip" data-prof="Étudiant(e)">Étudiant(e)</button><button type="button" class="chip" data-prof="Élève">Élève</button></div>
       <label>Filière et niveau<input id="u-field" placeholder="Ex. : Informatique, L2" required></label>
       <label>Compétences<input id="u-skills" placeholder="Ex. : programmation, design, marketing" required></label>
       <label>Parlez-nous du produit ou du service que vous proposez (facultatif)<input id="u-offer" placeholder="Ce que vous vendez ou proposez, pour que vos futurs clients vous situent. Laissez vide si vous n’en avez pas."></label>
       <label>Adresse Gmail (facultatif)<input id="u-email" type="email" placeholder="exemple@gmail.com" autocomplete="email"></label>
-      <label class="check"><input type="checkbox" id="u-consent"> <span>J'accepte que mon nom, mon sexe, ma filière, mes compétences, mon produit ou service soient visibles par les autres membres de NeXt, et que mon numéro suive l’option de visibilité choisie.</span></label>
+      <label class="check"><input type="checkbox" id="u-consent"> <span>J'accepte que mon nom, ma profession, ma filière, mes compétences, mon produit ou service soient visibles par les autres membres de NeXt, et que mon numéro suive l’option de visibilité choisie.</span></label>
       <button class="btn primary" type="submit" id="prof-submit">Enregistrer mon profil</button>
       <p class="err" id="prof-err"></p>
     </form>
@@ -528,7 +523,7 @@ body:has(#view-chat.active.started){background:#000}
 <div class="overlay" id="bl-ov" hidden><div class="sheet">
   <div class="sheet-head"><h3 id="bl-st">Nouvel article</h3><button class="x" id="bl-x" type="button" aria-label="Fermer">×</button></div>
   <form class="stack" id="bl-f">
-    <label>Type<select id="bl-kind"><option value="produit">Produit ou service</option><option value="épreuve">Épreuve</option><option value="autre">Autre</option></select></label>
+    <label>Type<select id="bl-kind"><option value="produit">Produit ou service</option><option value="épreuve">School</option><option value="autre">Autre</option></select></label>
     <label>Visibilité<select id="bl-vis"><option value="1">Public : visible par tous les membres</option><option value="0">Privé : visible par moi seul</option></select></label>
     <label>Titre<input id="bl-title" required></label>
     <div id="bl-shop">
@@ -603,6 +598,7 @@ body:has(#view-chat.active.started){background:#000}
     }
     return total + bonus;
   }
+  function isSchoolProf(s) { return /(etudiant|eleve|student|lyceen|collegien|ecolier)/.test(norm(s)); }
   function whyNote(tobj, o) {
     var f = [['son produit ou service', o.offer], ['ses compétences', o.skills], ['sa filière', o.field], ['son nom', o.nameOk === false ? '' : o.name]], found = [];
     tobj.forEach(function (x) { for (var i = 0; i < f.length; i++) { if (scoreText([x.n], f[i][1]) > 0) { found.push('« ' + x.o + ' » correspond à ' + f[i][0]); break; } } });
@@ -701,7 +697,7 @@ body:has(#view-chat.active.started){background:#000}
     if (!r.ok) throw new Error('upload ' + r.status);
     return SB + '/storage/v1/object/public/exams/' + p;
   }
-  var toStudent = function (r) { return { name: r.full_name, gender: r.gender, field: r.faculty, skills: r.bio, offer: r.offer, phone: r.contact }; };
+  var toStudent = function (r) { return { name: r.full_name, profession: r.profession, field: r.faculty, skills: r.bio, offer: r.offer, phone: r.contact }; };
   var toExam = function (r) { return { id: r.id, subject: r.subject, level: r.level, year: Number(r.year), type: r.type || 'Examen', field: r.field, images: r.photo_urls || [], hashes: r.hashes || [] }; };
 
   async function handle(url, opts) {
@@ -712,11 +708,11 @@ body:has(#view-chat.active.started){background:#000}
 
     if (path === '/api/me') {
       var uid = sess().user.id;
-      var fromRow = function (r) { var n = String(r.full_name || '').trim().split(/\s+/); return { first_name: n[0] || '', last_name: n.slice(1).join(' '), phone: r.phone, phone_public: r.phone_public, field: r.faculty, skills: r.bio, offer: r.offer, gender: r.gender, avatar: r.avatar_url, name_search: r.name_search !== false, email: sess().user.email }; };
+      var fromRow = function (r) { var n = String(r.full_name || '').trim().split(/\s+/); return { first_name: n[0] || '', last_name: n.slice(1).join(' '), phone: r.phone, phone_public: r.phone_public, field: r.faculty, skills: r.bio, offer: r.offer, profession: r.profession, avatar: r.avatar_url, name_search: r.name_search !== false, email: sess().user.email }; };
       if (m === 'DELETE') { await db('students?user_id=eq.' + uid, { method: 'DELETE' }); try { await db('contacts?user_id=eq.' + uid, { method: 'DELETE' }); } catch (e) {} return res({ ok: true }); }
       if (m === 'GET') { var rows = await db('students?user_id=eq.' + uid + '&select=*'); var cr = []; try { cr = await db('contacts?user_id=eq.' + uid + '&select=*'); } catch (e) {} return res(rows && rows[0] ? fromRow(Object.assign({}, rows[0], { phone: cr && cr[0] ? cr[0].phone : '', phone_public: cr && cr[0] ? cr[0].is_public : false })) : {}); }
       if (!body.consent) return fail('Coche la case pour accepter que ton profil soit visible.');
-      var row = { full_name: ((body.first_name || '') + ' ' + (body.last_name || '')).trim(), gender: body.gender, faculty: body.field, bio: body.skills, offer: body.offer, contact: null, name_search: body.name_search !== false };
+      var row = { full_name: ((body.first_name || '') + ' ' + (body.last_name || '')).trim(), profession: String(body.profession || '').slice(0, 80), faculty: body.field, bio: body.skills, offer: body.offer, contact: null, name_search: body.name_search !== false };
       if (body.avatar && body.avatar.indexOf('data:') === 0) row.avatar_url = await upload(body.avatar);
       var ex = await db('students?user_id=eq.' + uid + '&select=id');
       if (ex && ex[0]) await db('students?user_id=eq.' + uid, { method: 'PATCH', body: JSON.stringify(row) });
@@ -728,23 +724,26 @@ body:has(#view-chat.active.started){background:#000}
     }
     if (path === '/api/ask') {
       var rawQ = String(body.q || '').trim(), q60 = rawQ.length > 60 ? rawQ.slice(0, 60) + '…' : rawQ;
-      var EX = /^(epreuve|epreuves|examen|examens|sujet|sujets|partiel|partiels|devoir|devoirs|composition|compositions)$/;
+      var EX = /^(epreuve|epreuves|examen|examens|sujet|sujets|partiel|partiels|devoir|devoirs|composition|compositions|school|schools)$/;
       var qw = rawQ.split(/[^\p{L}\p{N}'’ʼ]+/u).filter(Boolean).map(function (w) { return { o: w, n: norm(w) }; }).filter(function (x) { return x.n; });
       var asksExam = qw.some(function (x) { return EX.test(x.n); });
       var tobj = qw.filter(function (x) { return x.n.length > 1 && STOP.indexOf(x.n) < 0 && !EX.test(x.n); }), toks = tobj.map(function (x) { return x.n; });
+      var myProf = ''; try { var mp = await db('students?user_id=eq.' + sess().user.id + '&select=profession'); myProf = mp && mp[0] ? mp[0].profession : ''; } catch (e) {}
+      var school = isSchoolProf(myProf);
+      if (asksExam && !school) return res({ found: false, answer: 'School est réservé aux étudiants et aux élèves. Tu peux changer ta profession dans ton profil.', matches: [], posts: [], sources: [] });
       var scored = [];
       if (!asksExam && toks.length) {
         scored = (await db('students?select=*')).map(function (r) {
-          var p = toStudent(r), o = { user_id: r.user_id, name: p.name, field: p.field, skills: p.skills, offer: String(p.offer || '').trim(), avatar: r.avatar_url || '', gender: p.gender || '', nameOk: r.name_search !== false };
+          var p = toStudent(r), o = { user_id: r.user_id, name: p.name, field: p.field, skills: p.skills, offer: String(p.offer || '').trim(), avatar: r.avatar_url || '', profession: p.profession || '', nameOk: r.name_search !== false };
           return { p: o, n: rankText(toks, [o.field, o.skills, o.offer, o.nameOk ? o.name : ''].join(' ')) };
         }).filter(function (x) { return x.n > 0; }).sort(function (a, b) { return b.n - a.n; }).slice(0, 3);
       }
       try { await enrich(scored.map(function (x) { return x.p; })); } catch (e) {}
-      scored.forEach(function (x) { x.p.note = personNote(x.p, whyNote(tobj, x.p)); if (!x.p.nameOk) { x.p.skills = ''; x.p.gender = ''; } });
+      scored.forEach(function (x) { x.p.note = personNote(x.p, whyNote(tobj, x.p)); if (!x.p.nameOk) { x.p.skills = ''; x.p.profession = ''; } });
       var ps = []; try { ps = await db('posts?select=*&is_public=eq.true&order=created_at.desc'); } catch (e) {}
       var fac = {}, LIM = (asksExam || qw.some(function (x) { return /^(tous|toutes)$/.test(x.n); })) ? 30 : 3;
       if (asksExam) { try { (await db('students?select=user_id,faculty')).forEach(function (r) { fac[r.user_id] = r.faculty || ''; }); } catch (e) {} }
-      var pm = ps.filter(function (x) { return x.kind !== 'autre' && (!asksExam || x.kind === 'épreuve'); }).map(function (x) { var av = availability(x, ps); return { x: x, av: av, n: rankText(toks, [x.title, x.body, x.kind, x.file_text || '', x.kind === 'épreuve' ? (fac[x.user_id] || '') : ''].join(' ')) }; }).filter(function (y) { return toks.length ? y.n > 0 : asksExam; }).sort(function (a, b) { return (Number(a.av.done) - Number(b.av.done)) || (b.n - a.n); }).slice(0, LIM);
+      var pm = ps.filter(function (x) { return x.kind !== 'autre' && (school || x.kind !== 'épreuve') && (!asksExam || x.kind === 'épreuve'); }).map(function (x) { var av = availability(x, ps); return { x: x, av: av, n: rankText(toks, [x.title, x.body, x.kind, x.file_text || '', x.kind === 'épreuve' ? (fac[x.user_id] || '') : ''].join(' ')) }; }).filter(function (y) { return toks.length ? y.n > 0 : asksExam; }).sort(function (a, b) { return (Number(a.av.done) - Number(b.av.done)) || (b.n - a.n); }).slice(0, LIM);
       var po = pm.map(function (y) { return { id: y.x.id, kind: y.x.kind, title: y.x.title, body: String(y.x.body || '').slice(0, 160), images: (y.x.images || []).slice(0, 10), author: y.x.author, user_id: y.x.user_id, price: y.x.price, lat: y.x.lat, lng: y.x.lng, finished: y.av.done, upd: y.av.upd || '', file_url: y.x.file_url || '', file_name: y.x.file_name || '', extract: y.x.file_text && toks.length ? snippet(y.x.file_text, toks) : '' }; });
       try { await enrich(po.filter(function (p) { return p.kind === 'produit'; })); } catch (e) {}
       if (!scored.length && !po.length) return res({ found: false, answer: asksExam ? 'Je n’ai trouvé aucune épreuve pour « ' + q60 + ' » pour l’instant. Tu peux en publier une dans ton blog.' : 'Je n’ai rien trouvé pour « ' + q60 + ' ». Si c’est un mot en langue locale, il n’a peut-être pas encore été écrit sur NeXt : essaie un mot voisin ou son équivalent en français. Chaque membre qui publie avec ce mot l’ajoute à NeXt.', matches: [], posts: [], sources: [] });
@@ -785,6 +784,7 @@ body:has(#view-chat.active.started){background:#000}
       if (m === 'DELETE') { await db('posts?id=eq.' + encodeURIComponent(u.searchParams.get('id')), { method: 'DELETE' }); return res({ ok: true }); }
       if (m === 'POST') {
         if (!body.title) return fail('Ajoute un titre.');
+        if (body.kind === 'épreuve') { var mp2 = await db('students?user_id=eq.' + uid2 + '&select=profession'); if (!isSchoolProf(mp2 && mp2[0] ? mp2[0].profession : '')) return fail('School est réservé aux étudiants et aux élèves.'); }
         var imgs = []; for (var i2 = 0; i2 < (body.images || []).length; i2++) { var im2 = body.images[i2]; var sd = (body.sides || [])[i2], base = im2.indexOf('data:') === 0 ? await upload(im2) : im2.split('#')[0]; imgs.push(base + (sd === 'recto' || sd === 'verso' ? '#' + sd : '')); }
         var rowp = { price: body.price == null ? null : Number(body.price), lat: body.lat == null ? null : Number(body.lat), lng: body.lng == null ? null : Number(body.lng), is_public: body.is_public !== false, kind: body.kind || 'produit', title: body.title, body: body.body || '', images: imgs };
         if (body.file && typeof body.file === 'object' && body.file.data) { rowp.file_url = await upload(body.file.data, String(body.file.ext || 'bin').replace(/[^a-z0-9]/gi, '').slice(0, 5)); rowp.file_name = String(body.file.name || '').slice(0, 120); rowp.file_text = String(body.file.text || '').slice(0, 20000); }
@@ -887,9 +887,11 @@ body:has(#view-chat.active.started){background:#000}
 
   /* ---------- profil étudiant ---------- */
   let me = {};
+  $('#prof-chips').addEventListener('click', e => { const b = e.target.closest('[data-prof]'); if (b) $('#u-profession').value = b.dataset.prof; });
   const fullName = p => `${p.first_name || ''} ${p.last_name || ''}`.trim();
   async function loadMe() { try { me = await api('/api/me'); } catch (e) { me = {}; } renderMe(); }
   function renderMe() {
+    applySchool();
     const f = $('#side-foot');
     if (me.first_name) {
       f.innerHTML = `<button class="me" id="me-edit" title="Modifier mon profil"><div class="av">${esc(initials(fullName(me)))}</div><div class="who"><b>${esc(fullName(me))}</b><span>${esc(me.field || me.email || 'Complète ton profil')}</span></div></button><button class="linkbtn" id="logout">Se déconnecter</button>`;
@@ -909,7 +911,7 @@ body:has(#view-chat.active.started){background:#000}
     $('#u-first').value = me.first_name || ''; $('#u-last').value = me.last_name || '';
     $('#u-phone').value = me.phone || ''; $('#u-phonevis').value = me.phone_public ? '1' : '0'; $('#u-field').value = me.field || '';
     $('#u-skills').value = me.skills || ''; $('#u-email').value = me.email || '';
-    $('#u-gender').value = me.gender || ''; $('#u-offer').value = me.offer || '';
+    $('#u-profession').value = me.profession || ''; $('#u-offer').value = me.offer || '';
     profPhoto = ''; $('#u-photo').value = ''; $('#u-photo-prev').innerHTML = me.avatar ? `<img src="${esc(me.avatar)}" alt="" style="width:72px;height:72px;border-radius:50%;object-fit:cover">` : ''; $('#u-namesearch').value = me.name_search === false ? '0' : '1';
     $('#u-consent').checked = edit && !!me.phone;
     profOv.hidden = false; setTimeout(() => $('#u-first').focus(), 50);
@@ -923,7 +925,7 @@ body:has(#view-chat.active.started){background:#000}
       me = await api('/api/me', { method: 'POST', body: JSON.stringify({
         first_name: $('#u-first').value, last_name: $('#u-last').value, phone: $('#u-phone').value, phone_public: $('#u-phonevis').value === '1', avatar: profPhoto, name_search: $('#u-namesearch').value === '1',
         field: $('#u-field').value, skills: $('#u-skills').value, email: $('#u-email').value,
-        gender: $('#u-gender').value, offer: $('#u-offer').value, consent: $('#u-consent').checked }) });
+        profession: $('#u-profession').value.trim(), offer: $('#u-offer').value, consent: $('#u-consent').checked }) });
       profOv.hidden = true; renderMe(); toast('Profil enregistré. Les autres membres peuvent maintenant te trouver.');
     } catch (err) { $('#prof-err').textContent = err.message; }
   });
@@ -952,11 +954,11 @@ body:has(#view-chat.active.started){background:#000}
       await new Promise(r => setTimeout(r, 300));
       if (!r.found) bot.classList.add('none');
       const fig = (src, alt) => `<figure class="ans-fig"><img src="${esc(src)}" alt="${esc(alt)}" data-src="${esc(src)}">${sideBadge(src)}</figure>`;
-      bot.innerHTML = esc(r.answer) + (r.posts || []).map(p => { const phs = p.images || []; return `<div class="bl-card" style="margin:10px 0 0;white-space:normal">${phs.map(s => fig(s, p.title)).join('')}<span class="tag">${esc(p.kind)}</span>${p.finished ? ' <span class="tag">Terminé</span>' : ''}<h3>${esc(p.title)}</h3>${p.body ? `<p>${esc(p.body)}</p>` : ''}${p.extract ? `<p class="muted" style="font-size:13px;margin:6px 0">Extrait du fichier « ${esc(p.file_name || '')} » : « ${esc(p.extract)} »</p>` : ''}${p.file_url ? `<small><a href="${esc(p.file_url)}" target="_blank" rel="noopener">📄 Ouvrir le fichier</a></small>` : ''}${p.kind === 'produit' ? shopHtml(p) : ''}<small style="margin-top:8px"><a href="#" class="srclink" data-q="${esc(p.title)}" data-k="${esc(p.kind)}">Source : blog de ${esc(p.author)}</a></small></div>`; }).join('') + (r.matches || []).map(m => {
+      bot.innerHTML = esc(r.answer) + (r.posts || []).map(p => { const phs = p.images || []; return `<div class="bl-card" style="margin:10px 0 0;white-space:normal">${phs.map(s => fig(s, p.title)).join('')}<span class="tag">${esc(kindLabel(p.kind))}</span>${p.finished ? ' <span class="tag">Terminé</span>' : ''}<h3>${esc(p.title)}</h3>${p.body ? `<p>${esc(p.body)}</p>` : ''}${p.extract ? `<p class="muted" style="font-size:13px;margin:6px 0">Extrait du fichier « ${esc(p.file_name || '')} » : « ${esc(p.extract)} »</p>` : ''}${p.file_url ? `<small><a href="${esc(p.file_url)}" target="_blank" rel="noopener">📄 Ouvrir le fichier</a></small>` : ''}${p.kind === 'produit' ? shopHtml(p) : ''}<small style="margin-top:8px"><a href="#" class="srclink" data-q="${esc(p.title)}" data-k="${esc(p.kind)}">Source : blog de ${esc(p.author)}</a></small></div>`; }).join('') + (r.matches || []).map(m => {
         const cap = s => s ? s.charAt(0).toUpperCase() + s.slice(1) : '', sub = [m.field, m.offer].filter(Boolean).join(' · ');
         const tile = (t, v) => v ? `<div class="pf-tile"><b>${esc(t)}</b><span>${esc(v)}</span></div>` : '';
         const contact = m.phone ? `<div class="pf-tile wide"><b>Contact</b><div class="pact"><a class="call" href="${telHref(m.phone)}">${esc(m.phone)}</a><a class="wa" href="${waHref(m.phone)}" target="_blank" rel="noopener">WhatsApp</a></div></div>` : (m.me ? '' : `<div class="pf-tile wide"><b>Contact</b>${m.req === 'pending' ? '<span>Demande envoyée, en attente de réponse.</span>' : (m.req === 'declined' ? '<span>Demande refusée.</span>' : `<button type="button" class="btn" data-ask="${esc(m.user_id)}">Demander à être contacté</button>`)}</div>`);
-        return `<div class="pf" style="white-space:normal"><h3 class="pf-n">${esc(m.name)}</h3>${sub ? `<p class="pf-s">${esc(sub.length > 90 ? sub.slice(0, 90) + '…' : sub)}</p>` : ''}${m.avatar ? `<figure class="pf-ph"><img src="${esc(m.avatar)}" alt="${esc(m.name)}" data-src="${esc(m.avatar)}"><figcaption>Source : blog de ${esc(m.name)}</figcaption></figure>` : ''}<div class="pf-tiles">${tile('Filière', m.field)}${tile('Compétences', m.skills)}${tile('Produit ou service', m.offer)}${tile('Sexe', cap(m.gender))}${contact}</div><p class="pf-c">${esc(m.note || '')}</p><small style="display:block"><a href="#" class="srclink" data-q="${esc(m.name)}" data-u="${esc(m.user_id)}" data-all="1">Source : blog de ${esc(m.name)}</a></small></div>`;
+        return `<div class="pf" style="white-space:normal"><h3 class="pf-n">${esc(m.name)}</h3>${sub ? `<p class="pf-s">${esc(sub.length > 90 ? sub.slice(0, 90) + '…' : sub)}</p>` : ''}${m.avatar ? `<figure class="pf-ph"><img src="${esc(m.avatar)}" alt="${esc(m.name)}" data-src="${esc(m.avatar)}"><figcaption>Source : blog de ${esc(m.name)}</figcaption></figure>` : ''}<div class="pf-tiles">${tile('Filière', m.field)}${tile('Compétences', m.skills)}${tile('Produit ou service', m.offer)}${tile('Profession', m.profession)}${contact}</div><p class="pf-c">${esc(m.note || '')}</p><small style="display:block"><a href="#" class="srclink" data-q="${esc(m.name)}" data-u="${esc(m.user_id)}" data-all="1">Source : blog de ${esc(m.name)}</a></small></div>`;
       }).join('') + (!(r.posts || []).length && !(r.matches || []).length ? '<span class="src">Source : blogs NeXt (aucun résultat trouvé).</span>' : '');
     } catch (err) { bot.classList.add('none'); bot.textContent = 'NeXt est momentanément indisponible. Réessaie dans un instant.'; }
     thread.scrollTop = thread.scrollHeight;
@@ -983,7 +985,7 @@ body:has(#view-chat.active.started){background:#000}
   /* ---------- infos ---------- */
   const INFO = {
     search: 'Écris un mot, un produit, un métier ou une compétence, en français ou dans ta langue locale. Avec le +, tu peux joindre une photo ou un fichier. Chaque réponse indique d’où vient l’information.',
-    blog: 'Mon blog : tes mises à jour (type Autre), par exemple pour dire qu’un produit est terminé. Produit / service : ce que les membres proposent, y compris tes produits que tu peux modifier ou supprimer. Épreuves : les sujets des années passées. Avec + Écrire, tu publies en public (visible par tous) ou en privé (visible par toi seul), et tu peux modifier ou supprimer à tout moment.',
+    blog: 'Mon blog : tes mises à jour (type Autre), par exemple pour dire qu’un produit est terminé. Produit / service : ce que les membres proposent, y compris tes produits que tu peux modifier ou supprimer. School : les sujets des années passées, réservé aux étudiants et aux élèves. Avec + Écrire, tu publies en public (visible par tous) ou en privé (visible par toi seul), et tu peux modifier ou supprimer à tout moment.',
     req: 'Quand un membre veut te contacter et que ton numéro est privé, sa demande arrive ici. Accepte pour lui montrer ton numéro. Tu peux aussi refuser ou retirer l’accès quand tu veux.',
     recents: 'Tes discussions sont gardées ici, sur ce téléphone. Appuie sur ⋯ pour épingler, renommer ou supprimer une discussion.',
     theme: 'Choisis ta couleur préférée. Elle change le fond et le X du logo, seulement pour toi.',
@@ -1082,6 +1084,15 @@ body:has(#view-chat.active.started){background:#000}
   $('#rq-back').addEventListener('click', () => go('chat'));
 
   /* ---------- boutique : prix, vendeur, localisation, panier ---------- */
+  const kindLabel = k => k === 'épreuve' ? 'school' : k;
+  const isStud = s => /(etudiant|eleve|student|lyceen|collegien|ecolier)/.test(String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase());
+  function applySchool() {
+    const st = isStud(me.profession), sel = $('#bl-kind'), tab = document.querySelector('#bl-tabs [data-t="exam"]'), opt = sel.querySelector('option[value="épreuve"]');
+    tab.hidden = !st;
+    if (st && !opt) { const o = document.createElement('option'); o.value = 'épreuve'; o.textContent = 'School'; sel.insertBefore(o, sel.querySelector('option[value="autre"]')); }
+    if (!st && opt) opt.remove();
+    if (!st && blTab === 'exam') blTab = 'mine';
+  }
   const sideBadge = s => { const d = String(s).split('#')[1] || ''; return d ? `<span class="sidetag">${d === 'verso' ? 'Verso' : 'Recto'}</span>` : ''; };
   const fcfa = n => Number(n).toLocaleString('fr-FR') + ' FCFA';
   const cartBtn = p => `<button type="button" class="btn" data-cart="${esc(p.id)}" data-t="${esc(p.title)}" data-p="${p.price == null ? '' : esc(p.price)}" data-a="${esc(p.author)}" data-u="${esc(p.user_id || '')}">Ajouter au panier</button>`;
@@ -1180,7 +1191,7 @@ body:has(#view-chat.active.started){background:#000}
       box.innerHTML = items.length ? `<div class="bl-grid">${items.map(i => `<figure><img src="${esc(i.src)}" alt="${esc(i.p.title)}" data-src="${esc(i.src)}"><figcaption>Source : ${esc(i.p.author)} — ${esc(i.p.title)}</figcaption></figure>`).join('')}</div>` : '<p class="muted">Aucune image trouvée.</p>';
       return;
     }
-    box.innerHTML = blData.map((p, i) => `<article class="bl-card"><span class="tag">${esc(p.kind)}</span>${p.is_public === false ? ' <span class="tag">Privé</span>' : ''}<h3>${esc(p.title)}</h3><p>${esc(p.body)}</p>${(p.images || []).length ? `<div class="bl-imgs">${p.images.map(s => `<span class="th"><img src="${esc(s)}" alt="" data-src="${esc(s)}">${sideBadge(s)}</span>`).join('')}</div>` : ''}${p.kind === 'produit' ? shopHtml(p) : ''}${p.file_url ? `<small><a href="${esc(p.file_url)}" target="_blank" rel="noopener">📄 ${esc(p.file_name || 'Fichier')}</a></small>` : ''}<small>Source : blog de ${esc(p.author)} · ${new Date(p.created_at).toLocaleDateString('fr-FR')}</small>${p.mine ? `<div class="bl-act"><button type="button" class="btn" data-act="edit" data-i="${i}">Modifier</button><button type="button" class="btn" data-act="del" data-i="${i}">Supprimer</button></div>` : ''}</article>`).join('');
+    box.innerHTML = blData.map((p, i) => `<article class="bl-card"><span class="tag">${esc(kindLabel(p.kind))}</span>${p.is_public === false ? ' <span class="tag">Privé</span>' : ''}<h3>${esc(p.title)}</h3><p>${esc(p.body)}</p>${(p.images || []).length ? `<div class="bl-imgs">${p.images.map(s => `<span class="th"><img src="${esc(s)}" alt="" data-src="${esc(s)}">${sideBadge(s)}</span>`).join('')}</div>` : ''}${p.kind === 'produit' ? shopHtml(p) : ''}${p.file_url ? `<small><a href="${esc(p.file_url)}" target="_blank" rel="noopener">📄 ${esc(p.file_name || 'Fichier')}</a></small>` : ''}<small>Source : blog de ${esc(p.author)} · ${new Date(p.created_at).toLocaleDateString('fr-FR')}</small>${p.mine ? `<div class="bl-act"><button type="button" class="btn" data-act="edit" data-i="${i}">Modifier</button><button type="button" class="btn" data-act="del" data-i="${i}">Supprimer</button></div>` : ''}</article>`).join('');
   }
   async function loadBlog() {
     $('#bl-list').innerHTML = '<p class="muted">Chargement…</p>';
@@ -1403,7 +1414,7 @@ body:has(#view-chat.active.started){background:#000}
         subject: $('#e-subject').value.trim(), level: $('#e-level').value, year: +$('#e-year').value, type: $('#e-type').value,
         field: $('#e-field').value.trim(), images: pending.map(p => p.src), hashes: pending.map(p => p.hash) }) });
       examOv.hidden = true;
-      if (!r.merged) toast('Épreuve publiée. Merci !');
+      if (!r.merged) toast('School publiée. Merci !');
       else if (!r.added) toast('Cette épreuve était déjà complète. Merci quand même !');
       else toast(`${r.added} page${r.added > 1 ? 's' : ''} ajoutée${r.added > 1 ? 's' : ''}` + (r.skipped ? `, ${r.skipped} déjà présente${r.skipped > 1 ? 's' : ''} ignorée${r.skipped > 1 ? 's' : ''}` : ''));
       searchExams(); refreshSubjects();
