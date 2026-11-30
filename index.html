@@ -263,6 +263,8 @@ html.kb,html.kb body{overflow:hidden}
 .pf-ph{position:relative;margin:0 0 12px}
 .pf-ph img{width:100%;height:340px;object-fit:cover;border-radius:16px;display:block;cursor:pointer}
 .pf-ph figcaption{position:absolute;left:12px;bottom:10px;font-size:13px;font-weight:600;color:#fff;text-shadow:0 1px 4px rgba(0,0,0,.85)}
+.pf-row{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory}
+.pf-row .pf-ph{flex:0 0 85%;scroll-snap-align:start}.pf-row .pf-ph:only-child{flex-basis:100%}
 .pf-tiles{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .pf-tile{background:var(--surface);border-radius:16px;padding:14px;display:flex;flex-direction:column;gap:8px;min-width:0}
 .pf-tile b{font-size:15px}.pf-tile span{font-size:17px;word-break:break-word}.pf-tile.wide{grid-column:1/-1}
@@ -392,7 +394,7 @@ body:has(#view-chat.active.started){background:#000}
     <div class="exams">
       <div class="exams-head"><h2>Blogs <button type="button" class="info" data-info="blog" aria-label="Information">i</button></h2><button class="btn primary" id="bl-new">+ Écrire</button></div>
       <input id="bl-q" type="hidden">
-      <div id="bl-tabs" style="display:flex;gap:8px;margin:12px 0;flex-wrap:wrap"><button type="button" class="navlink" data-t="chat">← Discussion</button><button type="button" class="navlink on" data-t="mine">Mon blog</button><button type="button" class="navlink" data-t="posts">Produit / service</button><button type="button" class="navlink" data-t="exam">School</button></div>
+      <div id="bl-tabs" style="display:flex;gap:8px;margin:12px 0;flex-wrap:wrap"><button type="button" class="navlink" data-t="chat">← Discussion</button><button type="button" class="navlink on" data-t="mine">Mon blog</button><button type="button" class="navlink" data-t="posts">Produit / service</button><button type="button" class="navlink" data-t="other">Autre</button><button type="button" class="navlink" data-t="exam">School</button></div>
       <p id="bl-who" class="muted" style="margin:0 0 12px" hidden></p>
       <div id="bl-list"></div>
     </div>
@@ -455,7 +457,7 @@ body:has(#view-chat.active.started){background:#000}
     </div>
     <form id="prof-form" class="stack">
       <p class="muted">Crée ton profil.</p>
-      <label>Photo de profil (facultatif)<input id="u-photo" type="file" accept="image/*"></label>
+      <label>Photos de profil (3 maximum, facultatif)<input id="u-photo" type="file" accept="image/*" multiple></label>
       <div id="u-photo-prev"></div>
       <div class="two">
         <label>Prénom<input id="u-first" autocomplete="given-name" required></label>
@@ -473,6 +475,7 @@ body:has(#view-chat.active.started){background:#000}
       <label class="check"><input type="checkbox" id="u-consent"> <span>J'accepte que mon nom, ma profession, ma filière, mes compétences, mon produit ou service soient visibles par les autres membres de NeXt, et que mon numéro suive l’option de visibilité choisie.</span></label>
       <button class="btn primary" type="submit" id="prof-submit">Enregistrer mon profil</button>
       <p class="err" id="prof-err"></p>
+      <button type="button" class="linkbtn" id="prof-del" style="color:var(--err)" hidden>Supprimer mon profil</button>
     </form>
   </div>
 </div>
@@ -523,7 +526,7 @@ body:has(#view-chat.active.started){background:#000}
 <div class="overlay" id="bl-ov" hidden><div class="sheet">
   <div class="sheet-head"><h3 id="bl-st">Nouvel article</h3><button class="x" id="bl-x" type="button" aria-label="Fermer">×</button></div>
   <form class="stack" id="bl-f">
-    <label>Type<select id="bl-kind"><option value="produit">Produit ou service</option><option value="épreuve">School</option><option value="autre">Autre</option></select></label>
+    <label>Type<select id="bl-kind"><option value="produit">Produit ou service</option><option value="autre">Mon blog</option><option value="divers">Autre</option><option value="épreuve">School</option></select></label>
     <label>Visibilité<select id="bl-vis"><option value="1">Public : visible par tous les membres</option><option value="0">Privé : visible par moi seul</option></select></label>
     <label>Titre<input id="bl-title" required></label>
     <div id="bl-shop">
@@ -535,7 +538,7 @@ body:has(#view-chat.active.started){background:#000}
     <div id="bl-prev"></div>
     <label>Fichier (facultatif) : PDF, Word ou texte<input id="bl-file" type="file" accept=".pdf,.docx,.txt,.md,.csv"></label>
     <div id="bl-file-st" class="muted" style="font-size:13px"></div>
-    <p class="muted" style="font-size:12.5px;margin:0">NeXt lit le texte du fichier pour répondre avec des extraits fiables.</p>
+    <p class="muted" style="font-size:12.5px;margin:0">Dans les réponses, NeXt montre seulement le titre et le lien. Choisis un titre clair.</p>
     <button class="btn primary" type="submit">Publier</button>
     <p class="err" id="bl-err"></p>
   </form></div></div>
@@ -621,11 +624,6 @@ body:has(#view-chat.active.started){background:#000}
     var me = sess().user.id, cs = await db('contacts?user_id=in.(' + ids + ')&select=user_id,phone'), rq = await db('contact_requests?from_user=eq.' + me + '&to_user=in.(' + ids + ')&select=to_user,status');
     items.forEach(function (x) { var c = cs.filter(function (k) { return k.user_id === x.user_id; })[0], r2 = rq.filter(function (k) { return k.to_user === x.user_id; })[0]; x.phone = c && c.phone ? c.phone : ''; x.req = r2 ? r2.status : ''; x.me = x.user_id === me; });
   }
-  function snippet(text, toks) {
-    var w = String(text || '').split(/\s+/);
-    for (var i = 0; i < w.length; i++) { var nw = norm(w[i]); if (toks.some(function (t) { return nw === t || (t.length >= 4 && nw.indexOf(t) === 0); })) return (i > 12 ? '… ' : '') + w.slice(Math.max(0, i - 12), i + 18).join(' ') + ' …'; }
-    return '';
-  }
   function personNote(o, why) {
     var s = o.name + (o.field ? ' est en ' + o.field : ' est membre de NeXt');
     if (o.offer) s += ' et propose : ' + (o.offer.length > 80 ? o.offer.slice(0, 80) + '…' : o.offer);
@@ -697,6 +695,7 @@ body:has(#view-chat.active.started){background:#000}
     if (!r.ok) throw new Error('upload ' + r.status);
     return SB + '/storage/v1/object/public/exams/' + p;
   }
+  var photoList = function (v) { return String(v || '').split('|').filter(Boolean).slice(0, 3); };
   var toStudent = function (r) { return { name: r.full_name, profession: r.profession, field: r.faculty, skills: r.bio, offer: r.offer, phone: r.contact }; };
   var toExam = function (r) { return { id: r.id, subject: r.subject, level: r.level, year: Number(r.year), type: r.type || 'Examen', field: r.field, images: r.photo_urls || [], hashes: r.hashes || [] }; };
 
@@ -706,21 +705,52 @@ body:has(#view-chat.active.started){background:#000}
     await fresh();
     if (!sess()) return fail('Connecte-toi pour continuer.', 401);
 
+    if (path === '/api/logout' && m === 'POST') {
+      try { await real(SB + '/auth/v1/logout?scope=local', { method: 'POST', headers: hdr() }); } catch (e) {}
+      s('sess', null); return res({ ok: true });
+    }
+    if (path === '/api/feedback') {
+      var uidF = sess().user.id, mailF = String(sess().user.email || '');
+      if (m === 'POST') {
+        if (!String(body.message || '').trim()) return fail('Écris ton message.');
+        var nameF = ''; try { var sf = await db('students?user_id=eq.' + uidF + '&select=full_name'); nameF = sf && sf[0] ? sf[0].full_name : ''; } catch (e) {}
+        var rowF = { user_id: uidF, author: nameF || mailF.split('@')[0] || 'Membre', kind: body.kind || 'idée', message: String(body.message).slice(0, 1500) };
+        for (;;) {
+          var rf = await real(SB + '/rest/v1/feedback', { method: 'POST', headers: hdr(), body: JSON.stringify(rowF) });
+          if (rf.ok) return res({ ok: true });
+          var ef = await rf.json().catch(function () { return {}; });
+          /* colonne facultative absente de la table : on réessaie sans elle */
+          var col = ef.code === 'PGRST204' ? (String(ef.message).match(/'([^']+)' column/) || [])[1] : '';
+          if (col !== 'user_id' && col !== 'author' && col !== 'kind') return fail('Envoi impossible : ' + (ef.message || 'erreur ' + rf.status), rf.status);
+          if (!(col in rowF)) return fail('Envoi impossible : ' + ef.message, rf.status);
+          delete rowF[col];
+        }
+      }
+      var adm = []; try { adm = await db('admins?select=*'); } catch (e) {}
+      var isAdm = (adm || []).some(function (a) { return a.user_id === uidF || a.id === uidF || (mailF && String(a.email || '').toLowerCase() === mailF.toLowerCase()); });
+      if (!isAdm) return res({ admin: false, items: [] });
+      if (m === 'DELETE') { await db('feedback?id=eq.' + encodeURIComponent(u.searchParams.get('id')), { method: 'DELETE' }); return res({ ok: true }); }
+      return res({ admin: true, items: await db('feedback?select=*&order=created_at.desc') || [] });
+    }
     if (path === '/api/me') {
       var uid = sess().user.id;
-      var fromRow = function (r) { var n = String(r.full_name || '').trim().split(/\s+/); return { first_name: n[0] || '', last_name: n.slice(1).join(' '), phone: r.phone, phone_public: r.phone_public, field: r.faculty, skills: r.bio, offer: r.offer, profession: r.profession, avatar: r.avatar_url, name_search: r.name_search !== false, email: sess().user.email }; };
+      var fromRow = function (r) { var n = String(r.full_name || '').trim().split(/\s+/); return { first_name: n[0] || '', last_name: n.slice(1).join(' '), phone: r.phone, phone_public: r.phone_public, field: r.faculty, skills: r.bio, offer: r.offer, profession: r.profession, avatar: r.avatar_url, name_search: r.name_search !== false, avatars: photoList(r.avatar_url), email: sess().user.email }; };
       if (m === 'DELETE') { await db('students?user_id=eq.' + uid, { method: 'DELETE' }); try { await db('contacts?user_id=eq.' + uid, { method: 'DELETE' }); } catch (e) {} return res({ ok: true }); }
       if (m === 'GET') { var rows = await db('students?user_id=eq.' + uid + '&select=*'); var cr = []; try { cr = await db('contacts?user_id=eq.' + uid + '&select=*'); } catch (e) {} return res(rows && rows[0] ? fromRow(Object.assign({}, rows[0], { phone: cr && cr[0] ? cr[0].phone : '', phone_public: cr && cr[0] ? cr[0].is_public : false })) : {}); }
       if (!body.consent) return fail('Coche la case pour accepter que ton profil soit visible.');
       var row = { full_name: ((body.first_name || '') + ' ' + (body.last_name || '')).trim(), profession: String(body.profession || '').slice(0, 80), faculty: body.field, bio: body.skills, offer: body.offer, contact: null, name_search: body.name_search !== false };
-      if (body.avatar && body.avatar.indexOf('data:') === 0) row.avatar_url = await upload(body.avatar);
-      var ex = await db('students?user_id=eq.' + uid + '&select=id');
+      if (Array.isArray(body.avatars)) {
+        var urlsP = [], listP = body.avatars.slice(0, 3);
+        for (var ip = 0; ip < listP.length; ip++) urlsP.push(String(listP[ip]).indexOf('data:') === 0 ? await upload(listP[ip]) : listP[ip]);
+        row.avatar_url = urlsP.join('|') || null;
+      }
+      var ex = await db('students?user_id=eq.' + uid + '&select=id,avatar_url');
       if (ex && ex[0]) await db('students?user_id=eq.' + uid, { method: 'PATCH', body: JSON.stringify(row) });
       else await db('students', { method: 'POST', body: JSON.stringify(Object.assign({ user_id: uid }, row)) });
       var cx = await db('contacts?user_id=eq.' + uid + '&select=user_id'), cd = { phone: body.phone, is_public: !!body.phone_public };
       if (cx && cx[0]) await db('contacts?user_id=eq.' + uid, { method: 'PATCH', body: JSON.stringify(cd) });
       else await db('contacts', { method: 'POST', body: JSON.stringify(Object.assign({ user_id: uid }, cd)) });
-      return res(fromRow(Object.assign({}, row, { phone: body.phone, phone_public: !!body.phone_public })));
+      return res(fromRow(Object.assign({ avatar_url: ex && ex[0] ? ex[0].avatar_url : '' }, row, { phone: body.phone, phone_public: !!body.phone_public })));
     }
     if (path === '/api/ask') {
       var rawQ = String(body.q || '').trim(), q60 = rawQ.length > 60 ? rawQ.slice(0, 60) + '…' : rawQ;
@@ -728,6 +758,7 @@ body:has(#view-chat.active.started){background:#000}
       var qw = rawQ.split(/[^\p{L}\p{N}'’ʼ]+/u).filter(Boolean).map(function (w) { return { o: w, n: norm(w) }; }).filter(function (x) { return x.n; });
       var asksExam = qw.some(function (x) { return EX.test(x.n); });
       var tobj = qw.filter(function (x) { return x.n.length > 1 && STOP.indexOf(x.n) < 0 && !EX.test(x.n); }), toks = tobj.map(function (x) { return x.n; });
+      var exToks = qw.filter(function (x) { return EX.test(x.n); }).map(function (x) { return x.n; });
       var myProf = ''; try { var mp = await db('students?user_id=eq.' + sess().user.id + '&select=profession'); myProf = mp && mp[0] ? mp[0].profession : ''; } catch (e) {}
       var school = isSchoolProf(myProf);
       if (asksExam && !school) return res({ found: false, answer: 'School est réservé aux étudiants et aux élèves. Tu peux changer ta profession dans ton profil.', matches: [], posts: [], sources: [] });
@@ -741,10 +772,12 @@ body:has(#view-chat.active.started){background:#000}
       try { await enrich(scored.map(function (x) { return x.p; })); } catch (e) {}
       scored.forEach(function (x) { x.p.note = personNote(x.p, whyNote(tobj, x.p)); if (!x.p.nameOk) { x.p.skills = ''; x.p.profession = ''; } });
       var ps = []; try { ps = await db('posts?select=*&is_public=eq.true&order=created_at.desc'); } catch (e) {}
-      var fac = {}, LIM = (asksExam || qw.some(function (x) { return /^(tous|toutes)$/.test(x.n); })) ? 30 : 3;
-      if (asksExam) { try { (await db('students?select=user_id,faculty')).forEach(function (r) { fac[r.user_id] = r.faculty || ''; }); } catch (e) {} }
-      var pm = ps.filter(function (x) { return x.kind !== 'autre' && (school || x.kind !== 'épreuve') && (!asksExam || x.kind === 'épreuve'); }).map(function (x) { var av = availability(x, ps); return { x: x, av: av, n: rankText(toks, [x.title, x.body, x.kind, x.file_text || '', x.kind === 'épreuve' ? (fac[x.user_id] || '') : ''].join(' ')) }; }).filter(function (y) { return toks.length ? y.n > 0 : asksExam; }).sort(function (a, b) { return (Number(a.av.done) - Number(b.av.done)) || (b.n - a.n); }).slice(0, LIM);
-      var po = pm.map(function (y) { return { id: y.x.id, kind: y.x.kind, title: y.x.title, body: String(y.x.body || '').slice(0, 160), images: (y.x.images || []).slice(0, 10), author: y.x.author, user_id: y.x.user_id, price: y.x.price, lat: y.x.lat, lng: y.x.lng, finished: y.av.done, upd: y.av.upd || '', file_url: y.x.file_url || '', file_name: y.x.file_name || '', extract: y.x.file_text && toks.length ? snippet(y.x.file_text, toks) : '' }; });
+      var LIM = (asksExam || qw.some(function (x) { return /^(tous|toutes)$/.test(x.n); })) ? 30 : 3;
+      var pm = ps.filter(function (x) { return school || x.kind !== 'épreuve'; }).map(function (x) {
+        var n = toks.length ? rankText(toks, x.title) : (asksExam ? scoreText(exToks, x.title) : 0);
+        return { x: x, av: availability(x, ps), n: n };
+      }).filter(function (y) { return y.n > 0; }).sort(function (a, b) { return (Number(a.av.done) - Number(b.av.done)) || (b.n - a.n); }).slice(0, LIM);
+      var po = pm.map(function (y) { return { id: y.x.id, kind: y.x.kind, title: y.x.title, body: String(y.x.body || '').slice(0, 160), images: (y.x.images || []).slice(0, 10), author: y.x.author, user_id: y.x.user_id, price: y.x.price, lat: y.x.lat, lng: y.x.lng, finished: y.av.done, upd: y.av.upd || '', file_url: y.x.file_url || '', file_name: y.x.file_name || '' }; });
       try { await enrich(po.filter(function (p) { return p.kind === 'produit'; })); } catch (e) {}
       if (!scored.length && !po.length) return res({ found: false, answer: asksExam ? 'Je n’ai trouvé aucune épreuve pour « ' + q60 + ' » pour l’instant. Tu peux en publier une dans ton blog.' : 'Je n’ai rien trouvé pour « ' + q60 + ' ». Si c’est un mot en langue locale, il n’a peut-être pas encore été écrit sur NeXt : essaie un mot voisin ou son équivalent en français. Chaque membre qui publie avec ce mot l’ajoute à NeXt.', matches: [], posts: [], sources: [] });
       var np = scored.length, na = po.length, what = [np ? np + (np > 1 ? ' personnes' : ' personne') : '', na ? na + (asksExam ? (na > 1 ? ' épreuves' : ' épreuve') : (na > 1 ? ' articles' : ' article')) : ''].filter(Boolean).join(' et ');
@@ -787,7 +820,7 @@ body:has(#view-chat.active.started){background:#000}
         if (body.kind === 'épreuve') { var mp2 = await db('students?user_id=eq.' + uid2 + '&select=profession'); if (!isSchoolProf(mp2 && mp2[0] ? mp2[0].profession : '')) return fail('School est réservé aux étudiants et aux élèves.'); }
         var imgs = []; for (var i2 = 0; i2 < (body.images || []).length; i2++) { var im2 = body.images[i2]; var sd = (body.sides || [])[i2], base = im2.indexOf('data:') === 0 ? await upload(im2) : im2.split('#')[0]; imgs.push(base + (sd === 'recto' || sd === 'verso' ? '#' + sd : '')); }
         var rowp = { price: body.price == null ? null : Number(body.price), lat: body.lat == null ? null : Number(body.lat), lng: body.lng == null ? null : Number(body.lng), is_public: body.is_public !== false, kind: body.kind || 'produit', title: body.title, body: body.body || '', images: imgs };
-        if (body.file && typeof body.file === 'object' && body.file.data) { rowp.file_url = await upload(body.file.data, String(body.file.ext || 'bin').replace(/[^a-z0-9]/gi, '').slice(0, 5)); rowp.file_name = String(body.file.name || '').slice(0, 120); rowp.file_text = String(body.file.text || '').slice(0, 20000); }
+        if (body.file && typeof body.file === 'object' && body.file.data) { rowp.file_url = await upload(body.file.data, String(body.file.ext || 'bin').replace(/[^a-z0-9]/gi, '').slice(0, 5)); rowp.file_name = String(body.file.name || '').slice(0, 120); rowp.file_text = null; }
         else if (body.file === null) { rowp.file_url = null; rowp.file_name = null; rowp.file_text = null; }
         if (body.id) { await db('posts?id=eq.' + encodeURIComponent(body.id), { method: 'PATCH', body: JSON.stringify(rowp) }); return res({ ok: true }); }
         var me2 = await db('students?user_id=eq.' + uid2 + '&select=full_name');
@@ -893,42 +926,59 @@ body:has(#view-chat.active.started){background:#000}
   function renderMe() {
     applySchool();
     const f = $('#side-foot');
+    const out = '<button class="linkbtn" id="logout">Se déconnecter</button>';
     if (me.first_name) {
-      f.innerHTML = `<button class="me" id="me-edit" title="Modifier mon profil"><div class="av">${esc(initials(fullName(me)))}</div><div class="who"><b>${esc(fullName(me))}</b><span>${esc(me.field || me.email || 'Complète ton profil')}</span></div></button><button class="linkbtn" id="logout">Se déconnecter</button>`;
+      f.innerHTML = `<button class="me" id="me-edit" title="Modifier mon profil"><div class="av">${esc(initials(fullName(me)))}</div><div class="who"><b>${esc(fullName(me))}</b><span>${esc(me.field || me.email || 'Complète ton profil')}</span></div></button>${out}`;
       $('#me-edit').onclick = openProfile;
-      $('#logout').onclick = async () => { try { await api('/api/me', { method: 'DELETE' }); } catch (e) {} me = {}; renderMe(); toast('Profil retiré de NeXt'); };
     } else {
-      f.innerHTML = `<button class="btn primary block" id="signup">Créer mon profil</button>`;
+      f.innerHTML = `<button class="btn primary block" id="signup">Créer mon profil</button>${out}`;
       $('#signup').onclick = openProfile;
     }
+    $('#logout').onclick = async () => { try { await api('/api/logout', { method: 'POST' }); location.reload(); } catch (e) { toast('Déconnexion impossible. Réessaie.'); } };
   }
-  let profPhoto = '';
+  let profPhotos = [], photosChanged = false;
+  function renderPhotos() { $('#u-photo-prev').innerHTML = profPhotos.map((s, i) => `<div class="th" style="width:72px;height:72px;margin-right:8px"><img src="${esc(s)}" alt="Photo ${i + 1}" style="width:72px;height:72px;border-radius:12px;object-fit:cover"><button type="button" class="th-x" data-rmp="${i}" aria-label="Retirer la photo">×</button></div>`).join(''); }
   const profOv = $('#prof-overlay');
   function openProfile() {
     closeSide(); $('#prof-err').textContent = '';
     const edit = !!me.first_name;
+    $('#prof-del').hidden = !edit;
     $('#prof-title').textContent = edit ? 'Modifier mon profil' : 'Créer mon profil';
     $('#u-first').value = me.first_name || ''; $('#u-last').value = me.last_name || '';
     $('#u-phone').value = me.phone || ''; $('#u-phonevis').value = me.phone_public ? '1' : '0'; $('#u-field').value = me.field || '';
     $('#u-skills').value = me.skills || ''; $('#u-email').value = me.email || '';
     $('#u-profession').value = me.profession || ''; $('#u-offer').value = me.offer || '';
-    profPhoto = ''; $('#u-photo').value = ''; $('#u-photo-prev').innerHTML = me.avatar ? `<img src="${esc(me.avatar)}" alt="" style="width:72px;height:72px;border-radius:50%;object-fit:cover">` : ''; $('#u-namesearch').value = me.name_search === false ? '0' : '1';
+    profPhotos = (me.avatars || []).slice(); photosChanged = false; $('#u-photo').value = ''; renderPhotos(); $('#u-namesearch').value = me.name_search === false ? '0' : '1';
     $('#u-consent').checked = edit && !!me.phone;
     profOv.hidden = false; setTimeout(() => $('#u-first').focus(), 50);
   }
-  $('#u-photo').addEventListener('change', async e => { const f = e.target.files[0]; if (!f) return; profPhoto = await shrink(f, 400) || ''; $('#u-photo-prev').innerHTML = profPhoto ? `<img src="${esc(profPhoto)}" alt="" style="width:72px;height:72px;border-radius:50%;object-fit:cover">` : ''; });
+  $('#u-photo').addEventListener('change', async e => {
+    const files = [...e.target.files]; e.target.value = '';
+    for (const f of files) {
+      const d = await shrink(f, 800); if (!d) { toast('Photo illisible'); continue; }
+      if (profPhotos.length >= 3) { toast('3 photos maximum'); break; }
+      profPhotos.push(d); photosChanged = true; renderPhotos();
+    }
+  });
+  $('#u-photo-prev').addEventListener('click', e => { const b = e.target.closest('[data-rmp]'); if (!b) return; profPhotos.splice(+b.dataset.rmp, 1); photosChanged = true; renderPhotos(); });
+  $('#prof-del').addEventListener('click', async () => {
+    if (!confirm('Supprimer définitivement ton profil (photos et numéro compris) ?')) return;
+    try { await api('/api/me', { method: 'DELETE' }); me = {}; profOv.hidden = true; renderMe(); toast('Profil retiré de NeXt'); } catch (e) { $('#prof-err').textContent = 'Suppression impossible. Réessaie.'; }
+  });
   $('#prof-close').addEventListener('click', () => profOv.hidden = true);
   profOv.addEventListener('click', e => { if (e.target === profOv) profOv.hidden = true; });
   $('#prof-form').addEventListener('submit', async e => {
     e.preventDefault();
     try {
       me = await api('/api/me', { method: 'POST', body: JSON.stringify({
-        first_name: $('#u-first').value, last_name: $('#u-last').value, phone: $('#u-phone').value, phone_public: $('#u-phonevis').value === '1', avatar: profPhoto, name_search: $('#u-namesearch').value === '1',
+        first_name: $('#u-first').value, last_name: $('#u-last').value, phone: $('#u-phone').value, phone_public: $('#u-phonevis').value === '1', avatars: photosChanged ? profPhotos : undefined, name_search: $('#u-namesearch').value === '1',
         field: $('#u-field').value, skills: $('#u-skills').value, email: $('#u-email').value,
         profession: $('#u-profession').value.trim(), offer: $('#u-offer').value, consent: $('#u-consent').checked }) });
       profOv.hidden = true; renderMe(); toast('Profil enregistré. Les autres membres peuvent maintenant te trouver.');
     } catch (err) { $('#prof-err').textContent = err.message; }
   });
+
+  const photosHtml = m => { const a = String(m.avatar || '').split('|').filter(Boolean).slice(0, 3); return a.length ? `<div class="pf-row">${a.map(s => `<figure class="pf-ph"><img src="${esc(s)}" alt="${esc(m.name)}" data-src="${esc(s)}"><figcaption>Source : blog de ${esc(m.name)}</figcaption></figure>`).join('')}</div>` : ''; };
 
   /* ---------- chat ---------- */
   const view = $('#view-chat'), thread = $('#thread'), q = $('#q'), send = $('#send');
@@ -954,11 +1004,11 @@ body:has(#view-chat.active.started){background:#000}
       await new Promise(r => setTimeout(r, 300));
       if (!r.found) bot.classList.add('none');
       const fig = (src, alt) => `<figure class="ans-fig"><img src="${esc(src)}" alt="${esc(alt)}" data-src="${esc(src)}">${sideBadge(src)}</figure>`;
-      bot.innerHTML = esc(r.answer) + (r.posts || []).map(p => { const phs = p.images || []; return `<div class="bl-card" style="margin:10px 0 0;white-space:normal">${phs.map(s => fig(s, p.title)).join('')}<span class="tag">${esc(kindLabel(p.kind))}</span>${p.finished ? ' <span class="tag">Terminé</span>' : ''}<h3>${esc(p.title)}</h3>${p.body ? `<p>${esc(p.body)}</p>` : ''}${p.extract ? `<p class="muted" style="font-size:13px;margin:6px 0">Extrait du fichier « ${esc(p.file_name || '')} » : « ${esc(p.extract)} »</p>` : ''}${p.file_url ? `<small><a href="${esc(p.file_url)}" target="_blank" rel="noopener">📄 Ouvrir le fichier</a></small>` : ''}${p.kind === 'produit' ? shopHtml(p) : ''}<small style="margin-top:8px"><a href="#" class="srclink" data-q="${esc(p.title)}" data-k="${esc(p.kind)}">Source : blog de ${esc(p.author)}</a></small></div>`; }).join('') + (r.matches || []).map(m => {
+      bot.innerHTML = esc(r.answer) + (r.posts || []).map(p => { if (p.file_url) return `<div class="bl-card" style="margin:10px 0 0;white-space:normal"><h3 style="margin-top:0">${esc(p.title)}</h3><div class="pact"><a class="call" href="${esc(p.file_url)}" target="_blank" rel="noopener">📄 Ouvrir le fichier</a></div></div>`; const phs = p.images || []; return `<div class="bl-card" style="margin:10px 0 0;white-space:normal">${phs.map(s => fig(s, p.title)).join('')}${p.finished ? '<span class="tag">Terminé</span>' : ''}<h3>${esc(p.title)}</h3>${p.body ? `<p>${esc(p.body)}</p>` : ''}${p.kind === 'produit' ? shopHtml(p) : ''}<small style="margin-top:8px"><a href="#" class="srclink" data-q="${esc(p.title)}" data-k="${esc(p.kind)}" data-u="${esc(p.user_id || '')}" data-n="${esc(p.author)}">Source : blog de ${esc(p.author)}</a></small></div>`; }).join('') + (r.matches || []).map(m => {
         const cap = s => s ? s.charAt(0).toUpperCase() + s.slice(1) : '', sub = [m.field, m.offer].filter(Boolean).join(' · ');
         const tile = (t, v) => v ? `<div class="pf-tile"><b>${esc(t)}</b><span>${esc(v)}</span></div>` : '';
         const contact = m.phone ? `<div class="pf-tile wide"><b>Contact</b><div class="pact"><a class="call" href="${telHref(m.phone)}">${esc(m.phone)}</a><a class="wa" href="${waHref(m.phone)}" target="_blank" rel="noopener">WhatsApp</a></div></div>` : (m.me ? '' : `<div class="pf-tile wide"><b>Contact</b>${m.req === 'pending' ? '<span>Demande envoyée, en attente de réponse.</span>' : (m.req === 'declined' ? '<span>Demande refusée.</span>' : `<button type="button" class="btn" data-ask="${esc(m.user_id)}">Demander à être contacté</button>`)}</div>`);
-        return `<div class="pf" style="white-space:normal"><h3 class="pf-n">${esc(m.name)}</h3>${sub ? `<p class="pf-s">${esc(sub.length > 90 ? sub.slice(0, 90) + '…' : sub)}</p>` : ''}${m.avatar ? `<figure class="pf-ph"><img src="${esc(m.avatar)}" alt="${esc(m.name)}" data-src="${esc(m.avatar)}"><figcaption>Source : blog de ${esc(m.name)}</figcaption></figure>` : ''}<div class="pf-tiles">${tile('Filière', m.field)}${tile('Compétences', m.skills)}${tile('Produit ou service', m.offer)}${tile('Profession', m.profession)}${contact}</div><p class="pf-c">${esc(m.note || '')}</p><small style="display:block"><a href="#" class="srclink" data-q="${esc(m.name)}" data-u="${esc(m.user_id)}" data-all="1">Source : blog de ${esc(m.name)}</a></small></div>`;
+        return `<div class="pf" style="white-space:normal"><h3 class="pf-n">${esc(m.name)}</h3>${sub ? `<p class="pf-s">${esc(sub.length > 90 ? sub.slice(0, 90) + '…' : sub)}</p>` : ''}${photosHtml(m)}<div class="pf-tiles">${tile('Filière', m.field)}${tile('Compétences', m.skills)}${tile('Produit ou service', m.offer)}${tile('Profession', m.profession)}${contact}</div><p class="pf-c">${esc(m.note || '')}</p><small style="display:block"><a href="#" class="srclink" data-q="${esc(m.name)}" data-u="${esc(m.user_id)}" data-all="1">Source : blog de ${esc(m.name)}</a></small></div>`;
       }).join('') + (!(r.posts || []).length && !(r.matches || []).length ? '<span class="src">Source : blogs NeXt (aucun résultat trouvé).</span>' : '');
     } catch (err) { bot.classList.add('none'); bot.textContent = 'NeXt est momentanément indisponible. Réessaie dans un instant.'; }
     thread.scrollTop = thread.scrollHeight;
@@ -985,7 +1035,7 @@ body:has(#view-chat.active.started){background:#000}
   /* ---------- infos ---------- */
   const INFO = {
     search: 'Écris un mot, un produit, un métier ou une compétence, en français ou dans ta langue locale. Avec le +, tu peux joindre une photo ou un fichier. Chaque réponse indique d’où vient l’information.',
-    blog: 'Mon blog : tes mises à jour (type Autre), par exemple pour dire qu’un produit est terminé. Produit / service : ce que les membres proposent, y compris tes produits que tu peux modifier ou supprimer. School : les sujets des années passées, réservé aux étudiants et aux élèves. Avec + Écrire, tu publies en public (visible par tous) ou en privé (visible par toi seul), et tu peux modifier ou supprimer à tout moment.',
+    blog: 'Mon blog : tes mises à jour, par exemple pour dire qu’un produit est terminé. Produit / service : ce que les membres proposent, y compris tes produits que tu peux modifier ou supprimer. Autre : les autres publications des membres. School : les sujets des années passées, réservé aux étudiants et aux élèves. Avec + Écrire, tu publies en public (visible par tous) ou en privé (visible par toi seul), et tu peux modifier ou supprimer à tout moment.',
     req: 'Quand un membre veut te contacter et que ton numéro est privé, sa demande arrive ici. Accepte pour lui montrer ton numéro. Tu peux aussi refuser ou retirer l’accès quand tu veux.',
     recents: 'Tes discussions sont gardées ici, sur ce téléphone. Appuie sur ⋯ pour épingler, renommer ou supprimer une discussion.',
     theme: 'Choisis ta couleur préférée. Elle change le fond et le X du logo, seulement pour toi.',
@@ -1066,7 +1116,7 @@ body:has(#view-chat.active.started){background:#000}
   $('#fb-f').addEventListener('submit', async e => {
     e.preventDefault(); const b = e.target.querySelector('button[type=submit]'); b.disabled = true; $('#fb-err').textContent = '';
     try { await api('/api/feedback', { method: 'POST', body: JSON.stringify({ kind: $('#fb-kind').value, message: $('#fb-msg').value.trim() }) }); $('#fb-msg').value = ''; toast('Merci pour ton feedback !'); loadFb(); }
-    catch (er) { $('#fb-err').textContent = 'Envoi impossible. Réessaie.'; }
+    catch (er) { $('#fb-err').textContent = er.message; }
     b.disabled = false;
   });
   $('#fb-list').addEventListener('click', async e => { const b = e.target.closest('[data-fbdel]'); if (!b || !confirm('Supprimer ce feedback ?')) return; try { await api('/api/feedback?id=' + b.dataset.fbdel, { method: 'DELETE' }); loadFb(); } catch (er) { toast('Suppression impossible'); } });
@@ -1084,12 +1134,13 @@ body:has(#view-chat.active.started){background:#000}
   $('#rq-back').addEventListener('click', () => go('chat'));
 
   /* ---------- boutique : prix, vendeur, localisation, panier ---------- */
-  const kindLabel = k => k === 'épreuve' ? 'school' : k;
+  const kindLabel = k => ({ 'épreuve': 'school', autre: 'mon blog', divers: 'autre' })[k] || k;
+  const kindTab = k => ({ 'épreuve': 'exam', produit: 'posts', divers: 'other' })[k] || 'mine';
   const isStud = s => /(etudiant|eleve|student|lyceen|collegien|ecolier)/.test(String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase());
   function applySchool() {
     const st = isStud(me.profession), sel = $('#bl-kind'), tab = document.querySelector('#bl-tabs [data-t="exam"]'), opt = sel.querySelector('option[value="épreuve"]');
     tab.hidden = !st;
-    if (st && !opt) { const o = document.createElement('option'); o.value = 'épreuve'; o.textContent = 'School'; sel.insertBefore(o, sel.querySelector('option[value="autre"]')); }
+    if (st && !opt) { const o = document.createElement('option'); o.value = 'épreuve'; o.textContent = 'School'; sel.appendChild(o); }
     if (!st && opt) opt.remove();
     if (!st && blTab === 'exam') blTab = 'mine';
   }
@@ -1134,36 +1185,17 @@ body:has(#view-chat.active.started){background:#000}
   $('#cart-back').addEventListener('click', () => go('chat'));
   renderCart();
 
-  /* ---------- fichier : lecture du texte ---------- */
-  const loadScript = src => new Promise((ok, no) => { const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = no; document.head.appendChild(s); });
+  /* ---------- fichier joint ---------- */
   const fileToData = f => new Promise((ok, no) => { const r = new FileReader(); r.onload = () => ok(r.result); r.onerror = no; r.readAsDataURL(f); });
-  async function fileText(f) {
-    const n = (f.name || '').toLowerCase();
-    if (/\.(txt|md|csv)$/.test(n) || (f.type || '').indexOf('text/') === 0) return await f.text();
-    if (/\.pdf$/.test(n)) {
-      if (!window.pdfjsLib) await loadScript('https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js');
-      window.pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
-      const doc = await window.pdfjsLib.getDocument({ data: await f.arrayBuffer() }).promise; let out = '';
-      for (let i = 1; i <= Math.min(doc.numPages, 40); i++) { const pg = await doc.getPage(i), tc = await pg.getTextContent(); out += tc.items.map(x => x.str).join(' ') + '\n'; if (out.length > 30000) break; }
-      return out;
-    }
-    if (/\.docx$/.test(n)) {
-      if (!window.JSZip) await loadScript('https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js');
-      const z = await window.JSZip.loadAsync(await f.arrayBuffer()), xml = await z.file('word/document.xml').async('string');
-      return xml.replace(/<\/w:p>/g, '\n').replace(/<[^>]+>/g, ' ').replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#39;/g, "'");
-    }
-    return '';
-  }
   function blFileSt() {
-    $('#bl-file-st').innerHTML = blFile ? `📄 ${esc(blFile.name)} — ${blFile.old ? 'déjà enregistré' : (blFile.text ? 'texte lu ✓ (' + blFile.text.split(' ').length + ' mots)' : 'texte non lisible : enregistré sans analyse')} <button type="button" class="btn" id="bl-file-rm">Retirer</button>` : '';
+    $('#bl-file-st').innerHTML = blFile ? `📄 ${esc(blFile.name)} — ${blFile.old ? 'déjà enregistré' : 'prêt ✓'} <button type="button" class="btn" id="bl-file-rm">Retirer</button>` : '';
   }
   $('#bl-file-st').addEventListener('click', e => { if (e.target.id === 'bl-file-rm') { blFile = null; blFileSt(); } });
   $('#bl-file').addEventListener('change', async e => {
     const f = e.target.files[0]; e.target.value = ''; if (!f) return;
     if (f.size > 8 * 1024 * 1024) { toast('Fichier trop lourd (8 Mo maximum)'); return; }
-    $('#bl-file-st').textContent = 'Analyse du fichier…';
-    let text = ''; try { text = (await fileText(f)).replace(/\s+/g, ' ').trim().slice(0, 20000); } catch (er) {}
-    try { blFile = { name: f.name, data: await fileToData(f), text, ext: (f.name.split('.').pop() || 'bin').toLowerCase().slice(0, 5) }; } catch (er) { blFile = null; toast('Fichier illisible'); }
+    $('#bl-file-st').textContent = 'Préparation du fichier…';
+    try { blFile = { name: f.name, data: await fileToData(f), ext: (f.name.split('.').pop() || 'bin').toLowerCase().slice(0, 5) }; } catch (er) { blFile = null; toast('Fichier illisible'); }
     blFileSt();
   });
 
@@ -1175,7 +1207,7 @@ body:has(#view-chat.active.started){background:#000}
     if (!s.length) return '<span class="src">Source : aucune donnée NeXt ne correspond à cette recherche.</span>';
     return '<span class="src">Sources : ' + s.map(x => x.post ? `<a href="#" class="srclink" data-q="${esc(x.q)}" data-k="${esc(x.k)}">${esc(x.label)}</a>` : esc(x.label)).join(' · ') + '</span>';
   }
-  thread.addEventListener('click', e => { const ar = e.target.closest('[data-ask]'); if (ar) { ar.disabled = true; api('/api/contact-request', { method: 'POST', body: JSON.stringify({ to_user: ar.dataset.ask }) }).then(() => { ar.textContent = 'Demande envoyée'; }).catch(() => { ar.disabled = false; toast('Envoi impossible'); }); return; } const im = e.target.closest('img[data-src]'); if (im) { $('#viewer-body').innerHTML = `<img src="${esc(im.dataset.src)}" alt="">`; viewer.hidden = false; viewer.scrollTop = 0; return; } const a = e.target.closest('.srclink'); if (!a) return; e.preventDefault(); if (a.dataset.all) { blAuthor = a.dataset.u; blAuthorName = a.dataset.q; blTab = 'author'; blPre = ''; } else { blAuthor = ''; blPre = a.dataset.q || ''; blTab = a.dataset.k === 'épreuve' ? 'exam' : 'posts'; } go('blog'); });
+  thread.addEventListener('click', e => { const ar = e.target.closest('[data-ask]'); if (ar) { ar.disabled = true; api('/api/contact-request', { method: 'POST', body: JSON.stringify({ to_user: ar.dataset.ask }) }).then(() => { ar.textContent = 'Demande envoyée'; }).catch(() => { ar.disabled = false; toast('Envoi impossible'); }); return; } const im = e.target.closest('img[data-src]'); if (im) { $('#viewer-body').innerHTML = `<img src="${esc(im.dataset.src)}" alt="">`; viewer.hidden = false; viewer.scrollTop = 0; return; } const a = e.target.closest('.srclink'); if (!a) return; e.preventDefault(); if (a.dataset.all) { blAuthor = a.dataset.u; blAuthorName = a.dataset.q; blTab = 'author'; blPre = ''; } else { blAuthor = ''; blPre = a.dataset.q || ''; blTab = kindTab(a.dataset.k); if (blTab === 'mine' && a.dataset.u) { blTab = 'author'; blAuthor = a.dataset.u; blAuthorName = a.dataset.n; } } go('blog'); });
   function shrink(file, max) {
     return new Promise(ok => {
       const r = new FileReader();
@@ -1195,7 +1227,7 @@ body:has(#view-chat.active.started){background:#000}
   }
   async function loadBlog() {
     $('#bl-list').innerHTML = '<p class="muted">Chargement…</p>';
-    try { const d = await api('/api/posts?q=' + encodeURIComponent($('#bl-q').value.trim()) + (blTab === 'mine' ? '&mine=1' : '') + (blTab === 'author' ? '&uid=' + encodeURIComponent(blAuthor) : '')); blData = (d.posts || []).filter(p => blTab === 'author' ? true : blTab === 'exam' ? p.kind === 'épreuve' : (blTab === 'posts' ? p.kind === 'produit' : p.kind === 'autre')); blRender(); }
+    try { const d = await api('/api/posts?q=' + encodeURIComponent($('#bl-q').value.trim()) + (blTab === 'mine' ? '&mine=1' : '') + (blTab === 'author' ? '&uid=' + encodeURIComponent(blAuthor) : '')); blData = (d.posts || []).filter(p => blTab === 'author' ? true : blTab === 'exam' ? p.kind === 'épreuve' : p.kind === (blTab === 'posts' ? 'produit' : blTab === 'other' ? 'divers' : 'autre')); blRender(); }
     catch (e) { $('#bl-list').innerHTML = '<p class="err">Impossible de charger les blogs.</p>'; }
   }
   function initBlog() { $('#bl-q').value = blPre; blPre = ''; $('#bl-who').hidden = blTab !== 'author'; $('#bl-who').textContent = 'Blog de ' + blAuthorName + ' : toutes les publications publiques'; document.querySelectorAll('#bl-tabs button').forEach(b => b.classList.toggle('on', b.dataset.t === blTab)); loadBlog(); }
@@ -1227,7 +1259,7 @@ body:has(#view-chat.active.started){background:#000}
   $('#bl-x').addEventListener('click', () => blOv.hidden = true);
   $('#bl-f').addEventListener('submit', async e => {
     e.preventDefault(); const b = e.target.querySelector('button[type=submit]'); b.disabled = true; $('#bl-err').textContent = '';
-    try { await api('/api/posts', { method: 'POST', body: JSON.stringify({ id: blEdit ? blEdit.id : undefined, kind: $('#bl-kind').value, is_public: $('#bl-vis').value === '1', price: $('#bl-kind').value === 'produit' && $('#bl-price').value !== '' ? Number($('#bl-price').value) : null, lat: $('#bl-kind').value === 'produit' && blLoc ? blLoc.lat : null, lng: $('#bl-kind').value === 'produit' && blLoc ? blLoc.lng : null, title: $('#bl-title').value.trim(), body: $('#bl-body').value.trim(), images: blImgs, sides: blSides, file: blFile ? (blFile.data ? { name: blFile.name, data: blFile.data, text: blFile.text, ext: blFile.ext } : 'keep') : null }) }); blOv.hidden = true; toast('Article publié'); blTab = $('#bl-kind').value === 'épreuve' ? 'exam' : ($('#bl-kind').value === 'produit' ? 'posts' : 'mine'); initBlog(); }
+    try { await api('/api/posts', { method: 'POST', body: JSON.stringify({ id: blEdit ? blEdit.id : undefined, kind: $('#bl-kind').value, is_public: $('#bl-vis').value === '1', price: $('#bl-kind').value === 'produit' && $('#bl-price').value !== '' ? Number($('#bl-price').value) : null, lat: $('#bl-kind').value === 'produit' && blLoc ? blLoc.lat : null, lng: $('#bl-kind').value === 'produit' && blLoc ? blLoc.lng : null, title: $('#bl-title').value.trim(), body: $('#bl-body').value.trim(), images: blImgs, sides: blSides, file: blFile ? (blFile.data ? { name: blFile.name, data: blFile.data, ext: blFile.ext } : 'keep') : null }) }); blOv.hidden = true; toast('Article publié'); blTab = kindTab($('#bl-kind').value); initBlog(); }
     catch (er) { $('#bl-err').textContent = 'Publication impossible. Réessaie.'; }
     b.disabled = false;
   });
