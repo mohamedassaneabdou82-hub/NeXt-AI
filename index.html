@@ -272,7 +272,9 @@ html.kb,html.kb body{overflow:hidden}
 .thw button{border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:8px;font-size:11px;padding:3px 6px;margin-top:4px;max-width:80px}
 .th{position:relative;display:inline-block;flex:0 0 auto}.th img{display:block}
 .ans-fig{position:relative}
-.side{position:absolute;left:8px;top:8px;background:rgba(0,0,0,.7);color:#fff;font-size:12px;font-weight:600;padding:3px 10px;border-radius:999px}
+.sidetag{position:absolute;left:8px;top:8px;background:rgba(0,0,0,.7);color:#fff;font-size:12px;font-weight:600;padding:3px 10px;border-radius:999px}
+.side{background:#000;border-right:1px solid var(--line);flex-direction:column}
+body:has(#view-chat.active.started){background:#000}
 </style>
 <script>window.__API_BASE__ = '';</script>
 <script>try{var t=localStorage.getItem('nx_theme');if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
@@ -577,6 +579,30 @@ html.kb,html.kb body{overflow:hidden}
     });
     return total;
   }
+  function rankText(toks, text, qn) {
+    var hw = norm(text).split(/[^\p{L}\p{N}]+/u).filter(Boolean), total = 0, hit = 0;
+    toks.forEach(function (t) {
+      var best = 0, tol = t.length >= 7 ? 2 : 1;
+      hw.forEach(function (w) {
+        var s = 0;
+        if (w === t) s = 3;
+        else if (t.length >= 4 && w.length >= 4 && (w.indexOf(t) === 0 || t.indexOf(w) === 0)) s = 2;
+        else if (t.length >= 4 && lev(t, w, tol) <= tol) s = 1;
+        if (s > best) best = s;
+      });
+      if (best > 0) hit++;
+      total += best;
+    });
+    if (hit < Math.max(1, Math.ceil(toks.length / 2))) return 0;
+    var bonus = 0;
+    if (toks.length > 1) {
+      var joined = ' ' + hw.join(' ') + ' ';
+      if (joined.indexOf(' ' + toks.join(' ') + ' ') >= 0) bonus += 6;
+      else for (var i = 0; i < toks.length - 1; i++) if (joined.indexOf(' ' + toks[i] + ' ' + toks[i + 1] + ' ') >= 0) bonus += 2;
+      if (hit === toks.length) bonus += 4;
+    }
+    return total + bonus;
+  }
   function whyNote(tobj, o) {
     var f = [['son produit ou service', o.offer], ['ses compétences', o.skills], ['sa filière', o.field], ['son nom', o.nameOk === false ? '' : o.name]], found = [];
     tobj.forEach(function (x) { for (var i = 0; i < f.length; i++) { if (scoreText([x.n], f[i][1]) > 0) { found.push('« ' + x.o + ' » correspond à ' + f[i][0]); break; } } });
@@ -710,7 +736,7 @@ html.kb,html.kb body{overflow:hidden}
       if (!asksExam && toks.length) {
         scored = (await db('students?select=*')).map(function (r) {
           var p = toStudent(r), o = { user_id: r.user_id, name: p.name, field: p.field, skills: p.skills, offer: String(p.offer || '').trim(), avatar: r.avatar_url || '', gender: p.gender || '', nameOk: r.name_search !== false };
-          return { p: o, n: scoreText(toks, [o.field, o.skills, o.offer, o.nameOk ? o.name : ''].join(' ')) };
+          return { p: o, n: rankText(toks, [o.field, o.skills, o.offer, o.nameOk ? o.name : ''].join(' ')) };
         }).filter(function (x) { return x.n > 0; }).sort(function (a, b) { return b.n - a.n; }).slice(0, 3);
       }
       try { await enrich(scored.map(function (x) { return x.p; })); } catch (e) {}
@@ -718,14 +744,14 @@ html.kb,html.kb body{overflow:hidden}
       var ps = []; try { ps = await db('posts?select=*&is_public=eq.true&order=created_at.desc'); } catch (e) {}
       var fac = {}, LIM = (asksExam || qw.some(function (x) { return /^(tous|toutes)$/.test(x.n); })) ? 30 : 3;
       if (asksExam) { try { (await db('students?select=user_id,faculty')).forEach(function (r) { fac[r.user_id] = r.faculty || ''; }); } catch (e) {} }
-      var pm = ps.filter(function (x) { return x.kind !== 'autre' && (!asksExam || x.kind === 'épreuve'); }).map(function (x) { var av = availability(x, ps); return { x: x, av: av, n: scoreText(toks, [x.title, x.body, x.kind, x.file_text || '', x.kind === 'épreuve' ? (fac[x.user_id] || '') : ''].join(' ')) }; }).filter(function (y) { return toks.length ? y.n > 0 : asksExam; }).sort(function (a, b) { return (Number(a.av.done) - Number(b.av.done)) || (b.n - a.n); }).slice(0, LIM);
+      var pm = ps.filter(function (x) { return x.kind !== 'autre' && (!asksExam || x.kind === 'épreuve'); }).map(function (x) { var av = availability(x, ps); return { x: x, av: av, n: rankText(toks, [x.title, x.body, x.kind, x.file_text || '', x.kind === 'épreuve' ? (fac[x.user_id] || '') : ''].join(' ')) }; }).filter(function (y) { return toks.length ? y.n > 0 : asksExam; }).sort(function (a, b) { return (Number(a.av.done) - Number(b.av.done)) || (b.n - a.n); }).slice(0, LIM);
       var po = pm.map(function (y) { return { id: y.x.id, kind: y.x.kind, title: y.x.title, body: String(y.x.body || '').slice(0, 160), images: (y.x.images || []).slice(0, 10), author: y.x.author, user_id: y.x.user_id, price: y.x.price, lat: y.x.lat, lng: y.x.lng, finished: y.av.done, upd: y.av.upd || '', file_url: y.x.file_url || '', file_name: y.x.file_name || '', extract: y.x.file_text && toks.length ? snippet(y.x.file_text, toks) : '' }; });
       try { await enrich(po.filter(function (p) { return p.kind === 'produit'; })); } catch (e) {}
       if (!scored.length && !po.length) return res({ found: false, answer: asksExam ? 'Je n’ai trouvé aucune épreuve pour « ' + q60 + ' » pour l’instant. Tu peux en publier une dans ton blog.' : 'Je n’ai rien trouvé pour « ' + q60 + ' ». Si c’est un mot en langue locale, il n’a peut-être pas encore été écrit sur NeXt : essaie un mot voisin ou son équivalent en français. Chaque membre qui publie avec ce mot l’ajoute à NeXt.', matches: [], posts: [], sources: [] });
       var np = scored.length, na = po.length, what = [np ? np + (np > 1 ? ' personnes' : ' personne') : '', na ? na + (asksExam ? (na > 1 ? ' épreuves' : ' épreuve') : (na > 1 ? ' articles' : ' article')) : ''].filter(Boolean).join(' et ');
       var fin = po.filter(function (p) { return p.finished; });
       var srcs = scored.map(function (x) { return { label: 'Fiche de ' + x.p.name }; }).concat(po.map(function (p) { return { label: 'Article « ' + p.title + ' » — blog de ' + p.author, post: p.id, q: p.title, k: p.kind }; })).concat(fin.map(function (p) { return { label: 'Mise à jour : ' + p.upd }; }));
-      return res({ found: true, answer: 'J’ai trouvé ' + what + ' pour « ' + q60 + ' ». ' + (np ? 'Voici les fiches, avec la raison pour laquelle elles ressortent.' : 'Voici ce que j’ai trouvé.') + (fin.length ? ' Attention : ' + fin.map(function (p) { return '« ' + p.title + ' » est terminé (' + p.upd + ').'; }).join(' ') : ''), matches: scored.map(function (x) { return x.p; }), posts: po, sources: srcs });
+      return res({ found: true, answer: (fin.length ? 'Attention : ' + fin.map(function (p) { return '« ' + p.title + ' » est terminé (' + p.upd + ').'; }).join(' ') : ''), matches: scored.map(function (x) { return x.p; }), posts: po, sources: srcs });
     }
     if (path === '/api/vision' && m === 'POST') {
       var vr = await real('/api/vision', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + sess().access_token }, body: opts.body });
@@ -1056,7 +1082,7 @@ html.kb,html.kb body{overflow:hidden}
   $('#rq-back').addEventListener('click', () => go('chat'));
 
   /* ---------- boutique : prix, vendeur, localisation, panier ---------- */
-  const sideBadge = s => { const d = String(s).split('#')[1] || ''; return d ? `<span class="side">${d === 'verso' ? 'Verso' : 'Recto'}</span>` : ''; };
+  const sideBadge = s => { const d = String(s).split('#')[1] || ''; return d ? `<span class="sidetag">${d === 'verso' ? 'Verso' : 'Recto'}</span>` : ''; };
   const fcfa = n => Number(n).toLocaleString('fr-FR') + ' FCFA';
   const cartBtn = p => `<button type="button" class="btn" data-cart="${esc(p.id)}" data-t="${esc(p.title)}" data-p="${p.price == null ? '' : esc(p.price)}" data-a="${esc(p.author)}" data-u="${esc(p.user_id || '')}">Ajouter au panier</button>`;
   const shopHtml = p => {
