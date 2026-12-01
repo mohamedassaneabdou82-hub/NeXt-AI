@@ -183,7 +183,9 @@ button.me:hover{background:var(--soft)}
 .btn:disabled{opacity:.6;cursor:default}
 .viewer{position:fixed;inset:0;background:#000;z-index:60;overflow:hidden}
 .viewer-close{position:absolute;top:calc(14px + env(safe-area-inset-top,0px));left:14px;z-index:3;width:40px;height:40px;color:#fff;background:rgba(255,255,255,.14)}
-.fv-count{position:absolute;top:calc(14px + env(safe-area-inset-top,0px));right:14px;z-index:3;height:40px;min-width:58px;padding:0 14px;border:1.5px solid var(--c);border-radius:999px;background:rgba(255,255,255,.1);color:#fff;font-weight:700;font-variant-numeric:tabular-nums}
+.fv-count{position:absolute;top:calc(14px + env(safe-area-inset-top,0px));right:14px;z-index:3;width:48px;height:48px;padding:0;border:0;border-radius:50%;background:rgba(255,255,255,.1);color:#a8a59f;display:grid;place-items:center}
+.rvtag{position:absolute;right:8px;top:8px;width:36px;height:36px;border-radius:50%;background:rgba(0,0,0,.7);color:#d6d3cd;display:grid;place-items:center;pointer-events:none}
+.thw small svg{width:16px;height:16px}
 .fv-stage{position:absolute;inset:calc(68px + env(safe-area-inset-top,0px)) 14px calc(60px + env(safe-area-inset-bottom,0px));perspective:1400px;touch-action:manipulation}
 .fv-card{position:absolute;inset:0;transform-style:preserve-3d}
 .fv-face{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;backface-visibility:hidden;-webkit-backface-visibility:hidden}
@@ -219,6 +221,10 @@ html{background:#000}
 body{background:linear-gradient(180deg,#000 0%,#000 42%,var(--g1) 66%,var(--g2) 86%,var(--g3) 100%)}
 .top{position:sticky;top:0;z-index:6;background:transparent}
 html.kb,html.kb body{overflow:hidden}
+html.kb body{position:fixed;left:0;right:0;top:var(--vvt,0px);height:var(--vvh,100%)}
+html.kb #view-chat{padding-bottom:8px}
+html.kb #view-chat .bar{margin-bottom:0}
+html.kb #view-chat .foot{display:none}
 .bar{position:relative;background:#1e1f21;border-color:transparent;box-shadow:none;border-radius:32px}
 .send{background:var(--c);color:#fff}.send:disabled{background:#2a2c33;color:#6b7078}
 .btn.primary{background:var(--c);border-color:var(--c);color:#fff}
@@ -363,6 +369,7 @@ body:has(#view-chat.active.started){background:#000}
 #bl-tabs .navlink{flex-shrink:0;border-radius:0;padding:10px 8px 11px;border-bottom:3px solid transparent;color:#9aa0a6;font-size:15px;background:none}
 #bl-tabs .navlink.on{color:#e8eaed;border-bottom-color:#e8eaed}
 body:has(#view-blog.active),body:has(#view-blog.active) .top{background:#000}
+.x-pin{font-size:12.5px;font-weight:600;color:var(--ink-3);margin-bottom:2px}
 .fab{position:fixed;right:18px;bottom:calc(22px + env(safe-area-inset-bottom,0px));width:58px;height:58px;border:0;border-radius:50%;background:var(--c);color:#fff;display:grid;place-items:center;box-shadow:0 8px 24px rgba(0,0,0,.65);z-index:12}
 .fab:active{transform:scale(.94)}
 #view-blog .exams{padding-bottom:110px}
@@ -563,7 +570,7 @@ body:has(#view-blog.active),body:has(#view-blog.active) .top{background:#000}
       <label id="u-prof-box">Profession : ce que vous faites<input id="u-profession" placeholder="Ex. : couturière, commerçant, enseignant…" autocomplete="off" required></label>
       <div id="prof-chips" style="display:flex;gap:8px;flex-wrap:wrap;margin:-4px 0 4px"><button type="button" class="chip" data-prof="Étudiant(e)">Étudiant(e)</button><button type="button" class="chip" data-prof="Élève">Élève</button></div>
       <label><span id="u-field-t">Filière et niveau</span><input id="u-field" placeholder="Ex. : Informatique, L2" required></label>
-      <label><span id="u-skills-t">Compétences</span><input id="u-skills" placeholder="Ex. : programmation, design, marketing" required></label>
+      <label><span id="u-skills-t">Compétences (facultatif)</span><input id="u-skills" placeholder="Ex. : programmation, design, marketing"></label>
       <label><span id="u-offer-t">Parlez-nous du produit ou du service que vous proposez (facultatif)</span><input id="u-offer" placeholder="Ce que vous vendez ou proposez, pour que vos futurs clients vous situent. Laissez vide si vous n’en avez pas."></label>
       <label>Adresse Gmail (facultatif)<input id="u-email" type="email" placeholder="exemple@gmail.com" autocomplete="email"></label>
       <label class="check"><input type="checkbox" id="u-consent"> <span id="u-consent-t">J'accepte que mon nom, ma profession, ma filière, mes compétences, mon produit ou service soient visibles par les autres membres de NeXt, et que mon numéro suive l’option de visibilité choisie.</span></label>
@@ -614,7 +621,7 @@ body:has(#view-blog.active),body:has(#view-blog.active) .top{background:#000}
 
 <div class="viewer" id="viewer" hidden role="dialog" aria-modal="true" aria-label="Photo">
   <button type="button" class="x viewer-close" id="viewer-close" aria-label="Fermer">×</button>
-  <button type="button" class="fv-count" id="fv-count" aria-label="Tourner la photo">1/1</button>
+  <button type="button" class="fv-count" id="fv-count" aria-label="Retourner la feuille" hidden><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/></svg></button>
   <div class="fv-stage" id="fv-stage">
     <div class="fv-glow" id="fv-glow"></div>
     <div class="fv-card" id="fv-card"><div class="fv-face"><img id="fv-front" alt=""></div><div class="fv-face fv-b"><img id="fv-back" alt=""></div></div>
@@ -946,6 +953,16 @@ body:has(#view-blog.active),body:has(#view-blog.active) .top{background:#000}
       if (cids.length) { try { (await db('students?user_id=in.(' + cids.join(',') + ')&select=user_id,full_name,avatar_url')).forEach(function (r) { who[r.user_id] = r; }); } catch (e) {} }
       return res({ comments: coms.map(function (c) { var w = who[c.user_id] || {}; return { id: c.id, body: c.body, created_at: c.created_at, name: w.full_name || 'Membre', avatar: photoList(w.avatar_url)[0] || '', canDelete: c.user_id === meC || !!(owner && owner[0] && owner[0].user_id === meC) }; }) });
     }
+    if (path === '/api/pin' && m === 'POST') {
+      var meP = sess().user.id, idP = encodeURIComponent(body.id);
+      var rp = await real(SB + '/rest/v1/posts?id=eq.' + idP + '&user_id=eq.' + meP, { method: 'PATCH', headers: Object.assign(hdr(), { Prefer: 'return=representation' }), body: JSON.stringify({ pinned_at: body.on ? new Date().toISOString() : null }) });
+      var dp = await rp.json().catch(function () { return null; });
+      if (!rp.ok) return fail(dp && (dp.code === 'PGRST204' || dp.code === '42703') ? 'Épinglage pas encore activé : lance le code dans Supabase.' : 'Épinglage impossible. Réessaie.', rp.status);
+      if (!dp || !dp.length) return fail('Tu peux épingler seulement tes postes.', 403);
+      /* un seul poste épinglé par membre, comme sur X */
+      if (body.on) await db('posts?user_id=eq.' + meP + '&id=neq.' + idP + '&pinned_at=not.is.null', { method: 'PATCH', body: JSON.stringify({ pinned_at: null }) });
+      return res({ ok: true });
+    }
     if (path === '/api/posts') {
       var uid2 = sess().user.id;
       if (m === 'DELETE') { await db('posts?id=eq.' + encodeURIComponent(u.searchParams.get('id')), { method: 'DELETE' }); return res({ ok: true }); }
@@ -1080,9 +1097,9 @@ body:has(#view-blog.active),body:has(#view-blog.active) .top{background:#000}
   const profOv = $('#prof-overlay');
   const orgType = s => { const n = String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim(); return n === 'entreprise' ? 'Entreprise' : (n === 'ecole' ? 'École' : ''); };
   const ACCT = {
-    '': { photo: 'Photos de profil (3 maximum, facultatif)', field: ['Filière et niveau', 'Ex. : Informatique, L2'], skills: ['Compétences', 'Ex. : programmation, design, marketing'], offer: ['Parlez-nous du produit ou du service que vous proposez (facultatif)', 'Ce que vous vendez ou proposez, pour que vos futurs clients vous situent. Laissez vide si vous n’en avez pas.'], consent: 'mon nom, ma profession, ma filière, mes compétences, mon produit ou service' },
-    Entreprise: { name: ['Nom de l’entreprise', 'Ex. : Sahel Services'], photo: 'Logo et photos (3 maximum, facultatif)', field: ['Secteur d’activité', 'Ex. : commerce, bâtiment, transport'], skills: ['Domaines d’expertise', 'Ex. : livraison, installation solaire'], offer: ['Produits ou services proposés (facultatif)', 'Ce que votre entreprise vend ou propose'], consent: 'le nom de l’entreprise, son secteur, ses domaines, ses produits ou services' },
-    'École': { name: ['Nom de l’école', 'Ex. : Institut du Fleuve'], photo: 'Logo et photos (3 maximum, facultatif)', field: ['Type d’établissement et niveaux', 'Ex. : lycée privé, université, centre de formation'], skills: ['Formations proposées', 'Ex. : informatique, gestion, couture'], offer: ['Informations utiles (facultatif)', 'Ex. : inscriptions, frais, horaires'], consent: 'le nom de l’école, son type, ses formations, ses informations' }
+    '': { photo: 'Photos de profil (3 maximum, facultatif)', field: ['Filière et niveau', 'Ex. : Informatique, L2'], skills: ['Compétences (facultatif)', 'Ex. : programmation, design, marketing'], offer: ['Parlez-nous du produit ou du service que vous proposez (facultatif)', 'Ce que vous vendez ou proposez, pour que vos futurs clients vous situent. Laissez vide si vous n’en avez pas.'], consent: 'mon nom, ma profession, ma filière, mes compétences, mon produit ou service' },
+    Entreprise: { name: ['Nom de l’entreprise', 'Ex. : Sahel Services'], photo: 'Logo et photos (3 maximum, facultatif)', field: ['Secteur d’activité', 'Ex. : commerce, bâtiment, transport'], skills: ['Domaines d’expertise (facultatif)', 'Ex. : livraison, installation solaire'], offer: ['Produits ou services proposés (facultatif)', 'Ce que votre entreprise vend ou propose'], consent: 'le nom de l’entreprise, son secteur, ses domaines, ses produits ou services' },
+    'École': { name: ['Nom de l’école', 'Ex. : Institut du Fleuve'], photo: 'Logo et photos (3 maximum, facultatif)', field: ['Type d’établissement et niveaux', 'Ex. : lycée privé, université, centre de formation'], skills: ['Formations proposées (facultatif)', 'Ex. : informatique, gestion, couture'], offer: ['Informations utiles (facultatif)', 'Ex. : inscriptions, frais, horaires'], consent: 'le nom de l’école, son type, ses formations, ses informations' }
   };
   let acct = '';
   function setAcct(t) {
@@ -1154,7 +1171,7 @@ body:has(#view-blog.active),body:has(#view-blog.active) .top{background:#000}
     view.classList.add('started');
     thread.insertAdjacentHTML('beforeend', `<div class="m-user">${esc(text)}${hadAtt.map(a => a.img ? `<img src="${esc(a.img)}" alt="" style="display:block;max-width:160px;border-radius:10px;margin-top:6px">` : `<span style="display:block;margin-top:6px;font-size:13px">📎 ${esc(a.name)}</span>`).join('')}</div>`);
     const bot = document.createElement('div'); bot.className = 'm-bot'; bot.innerHTML = '<span class="typing"><i></i><i></i><i></i></span>';
-    thread.appendChild(bot); atts = []; attBox.hidden = true; attBox.innerHTML = ''; q.value = ''; grow(); thread.scrollTop = thread.scrollHeight;
+    thread.appendChild(bot); atts = []; attBox.hidden = true; attBox.innerHTML = ''; q.value = ''; grow(); q.blur(); thread.scrollTop = thread.scrollHeight;
     let visionUsed = false;
     try {
       let r = null; const vimg = hadAtt.find(a => a.full);
@@ -1279,9 +1296,20 @@ body:has(#view-blog.active),body:has(#view-blog.active) .top{background:#000}
   const attBox = $('#att');
   function renderAtt() { attBox.hidden = !atts.length; attBox.innerHTML = atts.map((a, i) => `<span class="att">${a.img ? `<img src="${esc(a.img)}" alt="">` : ''}<span>${esc(a.name)}</span><button type="button" data-rm="${i}" aria-label="Retirer">×</button></span>`).join(''); grow(); }
   attBox.addEventListener('click', e => { const b = e.target.closest('[data-rm]'); if (!b) return; atts.splice(+b.dataset.rm, 1); renderAtt(); });
-  q.addEventListener('focus', () => { document.documentElement.classList.add('kb'); setTimeout(() => window.scrollTo(0, 0), 50); });
+  /* l'écran prend exactement la hauteur visible au-dessus du clavier */
+  function fitKb() {
+    const h = document.documentElement; if (!h.classList.contains('kb')) return;
+    const v = window.visualViewport;
+    h.style.setProperty('--vvh', (v ? v.height : window.innerHeight) + 'px');
+    h.style.setProperty('--vvt', (v ? v.offsetTop : 0) + 'px');
+    window.scrollTo(0, 0);
+    if (view.classList.contains('started') && !thread.querySelector('.typing') && thread.scrollHeight - thread.scrollTop - thread.clientHeight < 400) thread.scrollTop = thread.scrollHeight;
+  }
+  q.addEventListener('focus', () => { document.documentElement.classList.add('kb'); fitKb(); setTimeout(fitKb, 300); });
   q.addEventListener('blur', () => document.documentElement.classList.remove('kb'));
-  if (window.visualViewport) visualViewport.addEventListener('resize', () => { if (document.documentElement.classList.contains('kb')) window.scrollTo(0, 0); });
+  /* toucher le bouton Envoyer ne doit pas fermer le clavier avant l'envoi */
+  $('#ask').addEventListener('mousedown', e => { if (e.target.closest('button')) e.preventDefault(); });
+  if (window.visualViewport) { visualViewport.addEventListener('resize', fitKb); visualViewport.addEventListener('scroll', fitKb); }
 
   /* ---------- couleur ---------- */
   function markTheme() { const t = document.documentElement.dataset.theme || 'orange'; document.querySelectorAll('#theme-dots button').forEach(b => b.classList.toggle('on', b.dataset.theme === t)); }
@@ -1293,7 +1321,7 @@ body:has(#view-blog.active),body:has(#view-blog.active) .top{background:#000}
   /* ---------- infos ---------- */
   const INFO = {
     search: 'Écris un mot, un produit, un métier ou une compétence, en français ou dans ta langue locale. Avec le +, tu peux joindre une photo ou un fichier. Chaque réponse indique d’où vient l’information.',
-    blog: 'Mes postes : tes mises à jour, par exemple pour dire qu’un produit est terminé. Produit / service : ce que les membres proposent, y compris tes produits que tu peux modifier ou supprimer. Feuille de papier : les sujets des années passées, réservé aux élèves et aux personnes qui font des études. Autre : les autres publications des membres. Avec le bouton + en bas à droite, tu publies en public (visible par tous) ou en privé (visible par toi seul), et tu peux modifier ou supprimer à tout moment.',
+    blog: 'Mes postes : tes mises à jour, par exemple pour dire qu’un produit est terminé. Produit / service : ce que les membres proposent, y compris tes produits que tu peux modifier ou supprimer. Feuille de papier : les sujets des années passées, réservé aux élèves et aux personnes qui font des études. Autre : les autres publications des membres. Avec le bouton + en bas à droite, tu publies en public (visible par tous) ou en privé (visible par toi seul), et tu peux modifier ou supprimer à tout moment. Avec ⋮, épingle un de tes postes : il reste en haut de ta page, visible par tous s’il est public.',
     req: 'Quand un membre veut te contacter et que ton numéro est privé, sa demande arrive ici. Accepte pour lui montrer ton numéro. Tu peux aussi refuser ou retirer l’accès quand tu veux.',
     recents: 'Tes discussions sont gardées ici, sur ce téléphone. Appuie sur ⋯ pour épingler, renommer ou supprimer une discussion.',
     theme: 'Choisis ta couleur préférée. Elle change le fond et le X du logo, seulement pour toi.',
@@ -1448,7 +1476,9 @@ body:has(#view-blog.active),body:has(#view-blog.active) .top{background:#000}
     if (!st && opt) opt.remove();
     if (!st && blTab === 'exam') blTab = 'mine';
   }
-  const numBadge = (i, n) => `<span class="sidetag">${i + 1}/${n}</span>`;
+  const isRV = s => /#(recto|verso)$/.test(String(s));
+  const RV_ICON = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/></svg>';
+  const rvBadge = s => isRV(s) ? `<span class="rvtag" title="Recto-verso">${RV_ICON}</span>` : '';
   const fcfa = n => Number(n).toLocaleString('fr-FR') + ' FCFA';
   const cartBtn = p => `<button type="button" class="btn" data-cart="${esc(p.id)}" data-t="${esc(p.title)}" data-p="${p.price == null ? '' : esc(p.price)}" data-a="${esc(p.author)}" data-u="${esc(p.user_id || '')}">Ajouter au panier</button>`;
   const shopHtml = p => {
@@ -1525,14 +1555,22 @@ body:has(#view-blog.active),body:has(#view-blog.active) .top{background:#000}
   const xAv = (name, src) => src ? `<img src="${esc(src)}" alt="">` : esc(initials(name));
   function xImages(p) {
     const a = p.images || []; if (!a.length) return '';
-    return `<div class="x-imgs${a.length > 1 ? ' car' : ' n1'}">${a.map((src, k) => `<div class="x-ph"><img src="${esc(src)}" alt="${esc(p.title)}" data-src="${esc(src)}" data-set="${esc(a.join('|'))}" loading="lazy">${numBadge(k, a.length)}</div>`).join('')}</div>`;
+    return `<div class="x-imgs${a.length > 1 ? ' car' : ' n1'}">${a.map((src, k) => `<div class="x-ph"><img src="${esc(src)}" alt="${esc(p.title)}" data-src="${esc(src)}" data-set="${esc(a.join('|'))}" loading="lazy">${rvBadge(src)}</div>`).join('')}</div>`;
   }
   function xPost(p, i) {
     const long = String(p.body || '').length > 280 || String(p.body || '').split('\n').length > 6;
-    return `<article class="x-post" data-i="${i}"><button type="button" class="x-av" data-act="blog" data-i="${i}" aria-label="Voir les postes de ${esc(p.author)}">${xAv(p.author, p.avatar)}</button><div class="x-main"><div class="x-head"><button type="button" class="x-name" data-act="blog" data-i="${i}">${esc(p.author)}</button><span class="x-time">· ${esc(xWhen(p.created_at))}</span><button type="button" class="x-more" data-act="menu" aria-label="Options">⋮</button></div><div class="x-menu" hidden>${p.mine ? `<button type="button" class="btn" data-act="edit" data-i="${i}">Modifier</button><button type="button" class="btn" data-act="del" data-i="${i}">Supprimer</button>` : `<button type="button" class="btn" data-act="blog" data-i="${i}">Voir les postes de ${esc(p.author)}</button>`}</div>${p.is_public === false || p.finished || blTab === 'author' ? `<div class="x-tags">${blTab === 'author' ? `<span class="tag">${esc(kindLabel(p.kind))}</span>` : ''}${p.is_public === false ? '<span class="tag">Privé</span>' : ''}${p.finished ? '<span class="tag">Terminé</span>' : ''}</div>` : ''}<h3 class="x-title">${esc(p.title)}</h3>${p.body ? `<p class="x-text${long ? ' clamp' : ''}">${esc(p.body)}</p>${long ? '<button type="button" class="x-see" data-act="see">Voir plus</button>' : ''}` : ''}${xImages(p)}${p.file_url ? `<a class="x-file" href="${esc(p.file_url)}" target="_blank" rel="noopener">📄 ${esc(p.file_name || 'Fichier')}</a>` : ''}${p.kind === 'produit' ? `<div class="x-shop">${shopHtml(p)}</div>` : ''}${socialBar(p)}</div></article>`;
+    return `<article class="x-post" data-i="${i}"><button type="button" class="x-av" data-act="blog" data-i="${i}" aria-label="Voir les postes de ${esc(p.author)}">${xAv(p.author, p.avatar)}</button><div class="x-main">${onPage() && isPinned(p) ? '<div class="x-pin">📌 Épinglé</div>' : ''}<div class="x-head"><button type="button" class="x-name" data-act="blog" data-i="${i}">${esc(p.author)}</button><span class="x-time">· ${esc(xWhen(p.created_at))}</span><button type="button" class="x-more" data-act="menu" aria-label="Options">⋮</button></div><div class="x-menu" hidden>${p.mine ? `<button type="button" class="btn" data-act="pin" data-i="${i}">${isPinned(p) ? 'Désépingler' : 'Épingler'}</button><button type="button" class="btn" data-act="edit" data-i="${i}">Modifier</button><button type="button" class="btn" data-act="del" data-i="${i}">Supprimer</button>` : `<button type="button" class="btn" data-act="blog" data-i="${i}">Voir les postes de ${esc(p.author)}</button>`}</div>${p.is_public === false || p.finished || blTab === 'author' ? `<div class="x-tags">${blTab === 'author' ? `<span class="tag">${esc(kindLabel(p.kind))}</span>` : ''}${p.is_public === false ? '<span class="tag">Privé</span>' : ''}${p.finished ? '<span class="tag">Terminé</span>' : ''}</div>` : ''}<h3 class="x-title">${esc(p.title)}</h3>${p.body ? `<p class="x-text${long ? ' clamp' : ''}">${esc(p.body)}</p>${long ? '<button type="button" class="x-see" data-act="see">Voir plus</button>' : ''}` : ''}${xImages(p)}${p.file_url ? `<a class="x-file" href="${esc(p.file_url)}" target="_blank" rel="noopener">📄 ${esc(p.file_name || 'Fichier')}</a>` : ''}${p.kind === 'produit' ? `<div class="x-shop">${shopHtml(p)}</div>` : ''}${socialBar(p)}</div></article>`;
+  }
+  const onPage = () => blTab === 'mine' || blTab === 'author';
+  const isPinned = p => !!p.pinned_at;
+  async function togglePin(p) {
+    const on = !isPinned(p);
+    try { await api('/api/pin', { method: 'POST', body: JSON.stringify({ id: p.id, on }) }); toast(on ? 'Poste épinglé en haut de ta page' : 'Poste désépinglé'); loadBlog(); }
+    catch (e) { toast(e.message); }
   }
   function blRender() {
     const box = $('#bl-list');
+    if (onPage()) blData.sort((a, b) => (Number(isPinned(b)) - Number(isPinned(a))) || String(b.created_at).localeCompare(String(a.created_at)));
     if (!blData.length) { box.innerHTML = '<p class="muted">Rien pour le moment. Sois le premier à publier : appuie sur le bouton +.</p>'; return; }
     if (blTab === 'images') {
       const items = blData.flatMap(p => (p.images || []).map(src => ({ src, p })));
@@ -1550,11 +1588,11 @@ body:has(#view-blog.active),body:has(#view-blog.active) .top{background:#000}
   function initBlog() { $('#bl-q').value = blPre; blPre = ''; $('#bl-who').hidden = blTab !== 'author'; $('#bl-who').textContent = 'Postes de ' + blAuthorName + ' : toutes les publications publiques'; document.querySelectorAll('#bl-tabs button').forEach(b => b.classList.toggle('on', b.dataset.t === blTab)); const on = $('#bl-tabs .on'); if (on) { const bar = $('#bl-tabs'); bar.scrollLeft = Math.max(0, on.offsetLeft - bar.offsetLeft - (bar.clientWidth - on.offsetWidth) / 2); } loadBlog(); }
   const blSides = () => blImgs.map((s, i) => $('#bl-kind').value === 'épreuve' && blRv ? (i % 2 ? 'verso' : 'recto') : '');
   function blPrev() {
-    const paper = $('#bl-kind').value === 'épreuve', n = blImgs.length;
+    const paper = $('#bl-kind').value === 'épreuve', sides = blSides(), n = blImgs.length;
     $('#bl-rv-box').hidden = !paper;
     document.querySelectorAll('#bl-rv [data-rv]').forEach(b => { const on = (b.dataset.rv === '1') === blRv; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
     $('#bl-img-t').textContent = paper && blRv ? `Ajoute la photo du ${n % 2 ? 'verso' : 'recto'} (feuille ${Math.floor(n / 2) + 1})` : 'Photos (facultatif)';
-    $('#bl-prev').innerHTML = blImgs.map((s, i) => `<span class="thw"><img src="${esc(s)}" alt="Photo ${i + 1}"><button type="button" class="th-x" data-rmi="${i}" aria-label="Retirer la photo">×</button><small>${i + 1}/${n}</small></span>`).join('');
+    $('#bl-prev').innerHTML = blImgs.map((s, i) => `<span class="thw"><img src="${esc(s + (sides[i] ? '#' + sides[i] : ''))}" alt="Photo ${i + 1}"><button type="button" class="th-x" data-rmi="${i}" aria-label="Retirer la photo">×</button>${sides[i] ? `<small>${RV_ICON}</small>` : ''}</span>`).join('');
   }
   $('#bl-rv').addEventListener('click', e => { const b = e.target.closest('[data-rv]'); if (!b) return; blRv = b.dataset.rv === '1'; blPrev(); });
   function blOpen(p) { blEdit = p || null; blImgs = p ? (p.images || []).map(s => s.split('#')[0]) : []; blRv = !!p && p.kind === 'épreuve' && (p.images || []).some(s => s.indexOf('#') >= 0); blFile = p && p.file_url ? { name: p.file_name || 'Fichier', url: p.file_url, old: true } : null; blFileSt(); $('#bl-st').textContent = p ? 'Modifier le poste' : 'Nouveau poste'; $('#bl-kind').value = p ? p.kind : 'produit'; $('#bl-vis').value = p && p.is_public === false ? '0' : '1'; $('#bl-title').value = p ? p.title : ''; $('#bl-body').value = p ? p.body : ''; $('#bl-err').textContent = ''; $('#bl-price').value = p && p.price != null ? p.price : ''; blLoc = p && p.lat != null ? { lat: p.lat, lng: p.lng } : null; blLocSt(); blShop(); blPrev(); blOv.hidden = false; }
@@ -1566,6 +1604,7 @@ body:has(#view-blog.active),body:has(#view-blog.active) .top{background:#000}
     if (b.dataset.act === 'menu') { const mn = b.parentElement.nextElementSibling; mn.hidden = !mn.hidden; return; }
     if (b.dataset.act === 'see') { const t = b.previousElementSibling, c = t.classList.toggle('clamp'); b.textContent = c ? 'Voir plus' : 'Voir moins'; return; }
     if (b.dataset.act === 'blog') { blAuthor = p.user_id; blAuthorName = p.author; blTab = 'author'; initBlog(); window.scrollTo(0, 0); return; }
+    if (b.dataset.act === 'pin') { togglePin(p); return; }
     if (b.dataset.act === 'del') { if (!confirm('Supprimer ce poste ?')) return; try { await api('/api/posts?id=' + p.id, { method: 'DELETE' }); toast('Poste supprimé'); loadBlog(); } catch (er) { toast('Suppression impossible'); } }
     else blOpen(p);
   });
@@ -1689,7 +1728,7 @@ body:has(#view-blog.active),body:has(#view-blog.active) .top{background:#000}
   const viewer = $('#viewer'), fvCard = $('#fv-card'), fvFront = $('#fv-front'), fvBack = $('#fv-back');
   let fvList = [], fvI = 0, fvBusy = false, fvRun = 0;
   function fvInfo() {
-    $('#fv-count').textContent = `${fvI + 1}/${fvList.length}`;
+    $('#fv-count').hidden = !isRV(fvList[fvI]);
   }
   function openViewer(list, i) {
     fvList = list.filter(Boolean); if (!fvList.length) return;
