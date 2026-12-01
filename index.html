@@ -192,7 +192,6 @@ button.me:hover{background:var(--soft)}
 .fv-face img:not([src]){visibility:hidden}
 .fv-glow{position:absolute;inset:15% 5%;background:radial-gradient(closest-side,var(--c),transparent);opacity:.25;filter:blur(30px);pointer-events:none}
 .fv-shine{position:absolute;inset:0;background:linear-gradient(90deg,transparent 35%,rgba(255,255,255,.28) 50%,transparent 65%);opacity:0;pointer-events:none;transform:translateZ(1px)}
-.fv-side{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(18px + env(safe-area-inset-bottom,0px));padding:5px 16px;border-radius:999px;background:var(--c);color:#fff;font-weight:600;font-size:14px}
 @media (max-width:420px){.exam-imgs,.thumbs{grid-template-columns:repeat(3,1fr)}}
 
 .dup{background:#FFF1E6;color:#8A3B05;border-radius:12px;padding:12px;font-size:13.5px;line-height:1.45;display:flex;flex-direction:column;gap:8px}
@@ -281,7 +280,7 @@ html.kb,html.kb body{overflow:hidden}
 .thw img{cursor:pointer;width:64px;height:64px;object-fit:cover;border-radius:8px;display:block}
 .th{position:relative;display:inline-block;flex:0 0 auto}.th img{display:block}
 .ans-fig{position:relative}
-.sidetag{position:absolute;left:8px;top:8px;background:rgba(0,0,0,.7);color:#fff;font-size:12px;font-weight:600;padding:3px 10px;border-radius:999px}
+.sidetag{position:absolute;right:8px;top:8px;pointer-events:none;background:rgba(0,0,0,.7);color:#fff;font-size:12px;font-weight:600;padding:3px 10px;border-radius:999px}
 .side{background:#000;border-right:1px solid var(--line);flex-direction:column}
 body:has(#view-chat.active.started){background:#000}
 /* résultats : Tous / Images */
@@ -338,13 +337,19 @@ body:has(#view-chat.active.started){background:#000}
 .x-text.clamp{display:-webkit-box;-webkit-line-clamp:6;-webkit-box-orient:vertical;overflow:hidden}
 .x-see,.x-del{border:0;background:none;padding:3px 0;color:#1d9bf0;font-size:14px}
 .x-del{color:#71767b;font-size:12.5px}
-.x-imgs{display:grid;grid-template-columns:1fr 1fr;gap:2px;margin-top:10px;border:1px solid var(--line);border-radius:16px;overflow:hidden}
-.x-ph{position:relative;aspect-ratio:1;min-width:0;background:#16181c}
-.x-ph img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;cursor:pointer}
-.x-imgs.n1{grid-template-columns:1fr}.n1 .x-ph{aspect-ratio:auto}.n1 .x-ph img{position:static;display:block;height:auto;max-height:420px}
-.n2 .x-ph{aspect-ratio:3/4}
-.n3 .x-ph:first-child{grid-row:span 2;aspect-ratio:auto}
-.x-plus{position:absolute;inset:0;display:grid;place-items:center;background:rgba(0,0,0,.55);color:#fff;font-size:22px;font-weight:700;pointer-events:none}
+.x-imgs{margin-top:10px}
+.x-ph{position:relative;min-width:0;background:#16181c;border:1px solid var(--line);border-radius:16px;overflow:hidden}
+.x-ph img{display:block;width:100%;height:100%;object-fit:cover;cursor:pointer}
+.x-imgs.n1 .x-ph img{height:auto;max-height:420px}
+.car{display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;overscroll-behavior-x:contain;white-space:normal}
+.car::-webkit-scrollbar{display:none}
+.car>*{flex:0 0 auto;scroll-snap-align:start}
+/* la rangée va d'un bord à l'autre de l'écran, la 1re photo reste alignée avec le texte */
+.x-imgs.car{margin:10px -16px 0 -68px;padding:0 16px 0 68px;scroll-padding-left:68px}
+.x-imgs.car .x-ph{width:min(58vw,300px);aspect-ratio:4/5}
+.x-imgs.car .x-ph img{position:absolute;inset:0}
+.car .ans-fig{width:82%;margin:0 0 10px}.car.one .ans-fig{width:100%}
+.car .ans-fig img{height:100%}
 .x-file{display:inline-block;margin-top:8px;color:#1d9bf0;overflow-wrap:anywhere}
 .x-shop{margin-top:8px;display:flex;flex-direction:column;gap:6px;align-items:flex-start}.x-shop p{margin:0}
 .x-soc{white-space:normal;margin-top:6px}
@@ -617,7 +622,6 @@ body:has(#view-blog.active),body:has(#view-blog.active) .top{background:#000}
     <div class="fv-card" id="fv-card"><div class="fv-face"><img id="fv-front" alt=""></div><div class="fv-face fv-b"><img id="fv-back" alt=""></div></div>
     <div class="fv-shine" id="fv-shine"></div>
   </div>
-  <span class="fv-side" id="fv-side" hidden></span>
 </div>
 
 <div class="overlay" id="bl-ov" hidden><div class="sheet">
@@ -1135,7 +1139,7 @@ body:has(#view-blog.active),body:has(#view-blog.active) .top{background:#000}
     } catch (err) { $('#prof-err').textContent = err.message; }
   });
 
-  const photosHtml = m => { const a = String(m.avatar || '').split('|').filter(Boolean).slice(0, 3); return a.length ? `<div class="pf-row">${a.map(s => `<figure class="pf-ph"><img src="${esc(s)}" alt="${esc(m.name)}" data-src="${esc(s)}" data-set="${esc(a.join('|'))}"><figcaption>Source : postes de ${esc(m.name)}</figcaption></figure>`).join('')}</div>` : ''; };
+  const photosHtml = m => { const a = String(m.avatar || '').split('|').filter(Boolean).slice(0, 3); return a.length ? `<div class="pf-row">${a.map((s, k) => `<figure class="pf-ph"><img src="${esc(s)}" alt="${esc(m.name)}" data-src="${esc(s)}" data-set="${esc(a.join('|'))}">${numBadge(k, a.length)}<figcaption>Source : postes de ${esc(m.name)}</figcaption></figure>`).join('')}</div>` : ''; };
 
   /* ---------- chat ---------- */
   const view = $('#view-chat'), thread = $('#thread'), q = $('#q'), send = $('#send');
@@ -1184,7 +1188,7 @@ body:has(#view-blog.active),body:has(#view-blog.active) .top{background:#000}
     if (p.file_url) return `<div class="g-item"><a class="g-title" href="${esc(p.file_url)}" target="_blank" rel="noopener">${esc(p.title)}</a><a class="g-file" href="${esc(p.file_url)}" target="_blank" rel="noopener">📄 Ouvrir le fichier</a></div>`;
     const imgs = p.images || [], price = p.kind === 'produit' && p.price != null && p.price !== '' ? fcfa(p.price) : '';
     const text = [price, p.body].filter(Boolean).join(' · '), date = fdate(p.created_at);
-    const detail = imgs.map(x => `<figure class="ans-fig"><img src="${esc(x)}" alt="${esc(p.title)}" data-src="${esc(x)}" data-set="${esc(imgs.join('|'))}">${sideBadge(x)}</figure>`).join('') + (p.finished ? '<span class="tag">Terminé</span>' : '') + (p.body ? `<p style="white-space:pre-wrap">${esc(p.body)}</p>` : '') + (p.kind === 'produit' ? shopHtml(p) : '') + `<small style="display:block;margin-top:10px"><a href="#" class="srclink" data-q="${esc(p.title)}" data-k="${esc(p.kind)}" data-u="${esc(p.user_id || '')}" data-n="${esc(p.author)}">Source : poste de ${esc(p.author)}</a></small>` + socialBar(p);
+    const detail = (imgs.length ? `<div class="car${imgs.length > 1 ? '' : ' one'}">${imgs.map((x, k) => `<figure class="ans-fig"><img src="${esc(x)}" alt="${esc(p.title)}" data-src="${esc(x)}" data-set="${esc(imgs.join('|'))}">${numBadge(k, imgs.length)}</figure>`).join('')}</div>` : '') + (p.finished ? '<span class="tag">Terminé</span>' : '') + (p.body ? `<p style="white-space:pre-wrap">${esc(p.body)}</p>` : '') + (p.kind === 'produit' ? shopHtml(p) : '') + `<small style="display:block;margin-top:10px"><a href="#" class="srclink" data-q="${esc(p.title)}" data-k="${esc(p.kind)}" data-u="${esc(p.user_id || '')}" data-n="${esc(p.author)}">Source : poste de ${esc(p.author)}</a></small>` + socialBar(p);
     return `<div class="g-item">${headHtml(p.author, p.user_id, p.avatar)}<button type="button" class="g-title" data-open>${esc(p.title)}</button>${p.finished ? '<span class="tag">Terminé</span>' : ''}<div class="g-row"><p class="g-snip">${date ? esc(date) + (text ? ' — ' : '') : ''}${bold(text, toks)}</p>${thumbHtml(imgs[0], p.title, imgs)}</div><template>${detail}</template></div>`;
   }
   function personParts(m) {
@@ -1207,8 +1211,8 @@ body:has(#view-blog.active),body:has(#view-blog.active) .top{background:#000}
     return `<div class="g-item">${headHtml(m.name, m.user_id, photos[0])}<button type="button" class="g-title" data-open>${esc(m.name + (sub ? ' - ' + (sub.length > 60 ? sub.slice(0, 60) + '…' : sub) : ''))}</button><div class="g-row"><p class="g-snip">${bold(m.note, toks)}</p>${thumbHtml(photos[0], m.name, photos)}</div><template>${detail}</template></div>`;
   }
   function imgCard(x) {
-    const w = wordsOf(x.title).map(nrm).join(' '), when = ago(x.date);
-    return `<figure class="g-card" data-w=" ${esc(w)} "><div class="g-pic"><img src="${esc(x.src)}" alt="${esc(x.title)}" data-src="${esc(x.src)}" data-set="${esc(x.set || x.src)}">${sideBadge(x.src)}${when ? `<span class="g-ago">${esc(when)}</span>` : ''}</div><figcaption><span class="g-txt">${x.ref == null ? `<span class="g-cap">${esc(x.title)}</span>` : `<button type="button" class="g-cap" data-ref="${x.ref}">${esc(x.title)}</button>`}<span class="g-who">${esc(x.who)}</span></span><button type="button" class="g-bm" data-bm="${esc(x.src)}" data-g="${esc(x.set || x.src)}" data-t="${esc(x.title)}" data-n="${esc(x.who)}" data-d="${esc(x.date || '')}" aria-label="Enregistrer l’image">${BM}</button></figcaption></figure>`;
+    const w = wordsOf(x.title).map(nrm).join(' '), when = ago(x.date), set = String(x.set || x.src).split('|');
+    return `<figure class="g-card" data-w=" ${esc(w)} "><div class="g-pic"><img src="${esc(x.src)}" alt="${esc(x.title)}" data-src="${esc(x.src)}" data-set="${esc(x.set || x.src)}">${numBadge(Math.max(0, set.indexOf(x.src)), set.length)}${when ? `<span class="g-ago">${esc(when)}</span>` : ''}</div><figcaption><span class="g-txt">${x.ref == null ? `<span class="g-cap">${esc(x.title)}</span>` : `<button type="button" class="g-cap" data-ref="${x.ref}">${esc(x.title)}</button>`}<span class="g-who">${esc(x.who)}</span></span><button type="button" class="g-bm" data-bm="${esc(x.src)}" data-g="${esc(x.set || x.src)}" data-t="${esc(x.title)}" data-n="${esc(x.who)}" data-d="${esc(x.date || '')}" aria-label="Enregistrer l’image">${BM}</button></figcaption></figure>`;
   }
   function gridHtml(imgs, toks) {
     /* filtres : mots des titres qui permettent d'affiner les images */
@@ -1397,7 +1401,7 @@ body:has(#view-blog.active),body:has(#view-blog.active) .top{background:#000}
   $('#rec-list').addEventListener('click', e => {
     const t = e.target.closest('button'); if (!t) return;
     const a = loadConvs(), id = t.dataset.open || t.dataset.menu || t.dataset.pin || t.dataset.ren || t.dataset.del, c = a.find(x => x.id === id); if (!c) return;
-    if (t.dataset.open) { thread.innerHTML = c.html.replace(/\s*Ce profil ressort ici car .*?(?=<\/p>)/g, ''); syncSaved(thread); view.classList.add('started'); curConv = c.id; openMenu = null; renderRecents(); go('chat'); closeSide(); thread.scrollTop = thread.scrollHeight; return; }
+    if (t.dataset.open) { thread.innerHTML = c.html.replace(/\s*Ce profil ressort ici car .*?(?=<\/p>)/g, ''); thread.querySelectorAll('.sidetag').forEach(x => x.remove()); thread.querySelectorAll('template').forEach(t => t.content.querySelectorAll('.sidetag').forEach(x => x.remove())); syncSaved(thread); view.classList.add('started'); curConv = c.id; openMenu = null; renderRecents(); go('chat'); closeSide(); thread.scrollTop = thread.scrollHeight; return; }
     if (t.dataset.menu) { openMenu = openMenu === id ? null : id; }
     else if (t.dataset.pin) { c.pinned = !c.pinned; storeConvs(a); openMenu = null; }
     else if (t.dataset.ren) { const n = prompt('Nouveau nom de la discussion', c.title); if (n && n.trim()) { c.title = n.trim().slice(0, 60); storeConvs(a); } openMenu = null; }
@@ -1446,7 +1450,7 @@ body:has(#view-blog.active),body:has(#view-blog.active) .top{background:#000}
     if (!st && opt) opt.remove();
     if (!st && blTab === 'exam') blTab = 'mine';
   }
-  const sideBadge = s => { const d = String(s).split('#')[1] || ''; return d ? `<span class="sidetag">${d === 'verso' ? 'Verso' : 'Recto'}</span>` : ''; };
+  const numBadge = (i, n) => `<span class="sidetag">${i + 1}/${n}</span>`;
   const fcfa = n => Number(n).toLocaleString('fr-FR') + ' FCFA';
   const cartBtn = p => `<button type="button" class="btn" data-cart="${esc(p.id)}" data-t="${esc(p.title)}" data-p="${p.price == null ? '' : esc(p.price)}" data-a="${esc(p.author)}" data-u="${esc(p.user_id || '')}">Ajouter au panier</button>`;
   const shopHtml = p => {
@@ -1523,7 +1527,7 @@ body:has(#view-blog.active),body:has(#view-blog.active) .top{background:#000}
   const xAv = (name, src) => src ? `<img src="${esc(src)}" alt="">` : esc(initials(name));
   function xImages(p) {
     const a = p.images || []; if (!a.length) return '';
-    return `<div class="x-imgs n${Math.min(a.length, 4)}">${a.slice(0, 4).map((src, k) => `<div class="x-ph"><img src="${esc(src)}" alt="${esc(p.title)}" data-src="${esc(src)}" data-set="${esc(a.join('|'))}" loading="lazy">${sideBadge(src)}${k === 3 && a.length > 4 ? `<span class="x-plus">+${a.length - 4}</span>` : ''}</div>`).join('')}</div>`;
+    return `<div class="x-imgs${a.length > 1 ? ' car' : ' n1'}">${a.map((src, k) => `<div class="x-ph"><img src="${esc(src)}" alt="${esc(p.title)}" data-src="${esc(src)}" data-set="${esc(a.join('|'))}" loading="lazy">${numBadge(k, a.length)}</div>`).join('')}</div>`;
   }
   function xPost(p, i) {
     const long = String(p.body || '').length > 280 || String(p.body || '').split('\n').length > 6;
@@ -1548,11 +1552,11 @@ body:has(#view-blog.active),body:has(#view-blog.active) .top{background:#000}
   function initBlog() { $('#bl-q').value = blPre; blPre = ''; $('#bl-who').hidden = blTab !== 'author'; $('#bl-who').textContent = 'Postes de ' + blAuthorName + ' : toutes les publications publiques'; document.querySelectorAll('#bl-tabs button').forEach(b => b.classList.toggle('on', b.dataset.t === blTab)); const on = $('#bl-tabs .on'); if (on) { const bar = $('#bl-tabs'); bar.scrollLeft = Math.max(0, on.offsetLeft - bar.offsetLeft - (bar.clientWidth - on.offsetWidth) / 2); } loadBlog(); }
   const blSides = () => blImgs.map((s, i) => $('#bl-kind').value === 'épreuve' && blRv ? (i % 2 ? 'verso' : 'recto') : '');
   function blPrev() {
-    const paper = $('#bl-kind').value === 'épreuve', sides = blSides(), n = blImgs.length;
+    const paper = $('#bl-kind').value === 'épreuve', n = blImgs.length;
     $('#bl-rv-box').hidden = !paper;
     document.querySelectorAll('#bl-rv [data-rv]').forEach(b => { const on = (b.dataset.rv === '1') === blRv; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
     $('#bl-img-t').textContent = paper && blRv ? `Ajoute la photo du ${n % 2 ? 'verso' : 'recto'} (feuille ${Math.floor(n / 2) + 1})` : 'Photos (facultatif)';
-    $('#bl-prev').innerHTML = blImgs.map((s, i) => `<span class="thw"><img src="${esc(s + (sides[i] ? '#' + sides[i] : ''))}" alt="Photo ${i + 1}"><button type="button" class="th-x" data-rmi="${i}" aria-label="Retirer la photo">×</button>${sides[i] ? `<small>${sides[i] === 'verso' ? 'Verso' : 'Recto'}</small>` : ''}</span>`).join('');
+    $('#bl-prev').innerHTML = blImgs.map((s, i) => `<span class="thw"><img src="${esc(s)}" alt="Photo ${i + 1}"><button type="button" class="th-x" data-rmi="${i}" aria-label="Retirer la photo">×</button><small>${i + 1}/${n}</small></span>`).join('');
   }
   $('#bl-rv').addEventListener('click', e => { const b = e.target.closest('[data-rv]'); if (!b) return; blRv = b.dataset.rv === '1'; blPrev(); });
   function blOpen(p) { blEdit = p || null; blImgs = p ? (p.images || []).map(s => s.split('#')[0]) : []; blRv = !!p && p.kind === 'épreuve' && (p.images || []).some(s => s.indexOf('#') >= 0); blFile = p && p.file_url ? { name: p.file_name || 'Fichier', url: p.file_url, old: true } : null; blFileSt(); $('#bl-st').textContent = p ? 'Modifier le poste' : 'Nouveau poste'; $('#bl-kind').value = p ? p.kind : 'produit'; $('#bl-vis').value = p && p.is_public === false ? '0' : '1'; $('#bl-title').value = p ? p.title : ''; $('#bl-body').value = p ? p.body : ''; $('#bl-err').textContent = ''; $('#bl-price').value = p && p.price != null ? p.price : ''; blLoc = p && p.lat != null ? { lat: p.lat, lng: p.lng } : null; blLocSt(); blShop(); blPrev(); blOv.hidden = false; }
@@ -1687,10 +1691,7 @@ body:has(#view-blog.active),body:has(#view-blog.active) .top{background:#000}
   const viewer = $('#viewer'), fvCard = $('#fv-card'), fvFront = $('#fv-front'), fvBack = $('#fv-back');
   let fvList = [], fvI = 0, fvBusy = false, fvRun = 0;
   function fvInfo() {
-    const side = String(fvList[fvI]).split('#')[1];
     $('#fv-count').textContent = `${fvI + 1}/${fvList.length}`;
-    $('#fv-side').textContent = side === 'recto' ? 'Recto' : (side === 'verso' ? 'Verso' : '');
-    $('#fv-side').hidden = !$('#fv-side').textContent;
   }
   function openViewer(list, i) {
     fvList = list.filter(Boolean); if (!fvList.length) return;
