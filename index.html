@@ -314,6 +314,45 @@ body:has(#view-chat.active.started){background:#000}
 .g-who{font-size:13.5px;color:var(--ink)}
 .g-bm{border:0;background:none;color:#9aa0a6;padding:2px;display:grid;place-items:center}
 .g-bm.on{color:var(--c)}.g-bm.on path{fill:currentColor}
+/* publications façon X */
+.x-post{display:flex;gap:10px;padding:14px 0 8px;border-bottom:1px solid var(--line)}
+.x-av{width:42px;height:42px;border-radius:50%;border:0;padding:0;flex-shrink:0;overflow:hidden;background:#0f2050;color:#fff;font-weight:700;font-size:13px;display:grid;place-items:center}
+.x-av img{width:100%;height:100%;object-fit:cover}
+.x-av.small{width:30px;height:30px;font-size:11px}
+.x-main{flex:1;min-width:0}
+.x-head{display:flex;align-items:center;gap:5px;min-width:0}
+.x-name{border:0;background:none;padding:0;min-width:0;font-weight:700;font-size:15.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.x-time{color:#71767b;font-size:14.5px;white-space:nowrap}
+.x-more{margin-left:auto;border:0;background:none;color:#71767b;font-size:20px;line-height:1;padding:2px 6px}
+.x-menu{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0}
+.x-tags{display:flex;gap:6px;margin:3px 0}
+.x-title{margin:2px 0 0;font-size:15.5px;font-weight:700;line-height:1.4;overflow-wrap:anywhere}
+.x-text{margin:2px 0 0;font-size:15.5px;line-height:1.4;white-space:pre-wrap;overflow-wrap:anywhere}
+.x-text.clamp{display:-webkit-box;-webkit-line-clamp:6;-webkit-box-orient:vertical;overflow:hidden}
+.x-see,.x-del{border:0;background:none;padding:3px 0;color:#1d9bf0;font-size:14px}
+.x-del{color:#71767b;font-size:12.5px}
+.x-imgs{display:grid;grid-template-columns:1fr 1fr;gap:2px;margin-top:10px;border:1px solid var(--line);border-radius:16px;overflow:hidden}
+.x-ph{position:relative;aspect-ratio:1;min-width:0;background:#16181c}
+.x-ph img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;cursor:pointer}
+.x-imgs.n1{grid-template-columns:1fr}.n1 .x-ph{aspect-ratio:auto}.n1 .x-ph img{position:static;display:block;height:auto;max-height:420px}
+.n2 .x-ph{aspect-ratio:3/4}
+.n3 .x-ph:first-child{grid-row:span 2;aspect-ratio:auto}
+.x-plus{position:absolute;inset:0;display:grid;place-items:center;background:rgba(0,0,0,.55);color:#fff;font-size:22px;font-weight:700;pointer-events:none}
+.x-file{display:inline-block;margin-top:8px;color:#1d9bf0;overflow-wrap:anywhere}
+.x-shop{margin-top:8px;display:flex;flex-direction:column;gap:6px;align-items:flex-start}.x-shop p{margin:0}
+.x-soc{white-space:normal;margin-top:6px}
+.x-acts{display:flex;justify-content:space-between;max-width:300px}
+.x-acts button{display:flex;align-items:center;gap:6px;min-width:44px;border:0;background:none;color:#71767b;padding:8px 2px;font-size:13.5px}
+.x-acts button.on{color:#f91880}.x-acts button.on path{fill:currentColor}
+.x-coms{border-top:1px solid var(--line);padding-top:4px}
+.x-com{display:flex;gap:8px;padding:8px 0}
+.x-com .x-name,.x-com .x-text{font-size:14.5px}
+.x-form{display:flex;gap:8px;padding:6px 0}
+.x-form input{flex:1;min-width:0;border:1px solid var(--line);border-radius:999px;padding:9px 14px;background:#141416;color:var(--ink);font-size:16px}
+#bl-tabs{display:flex;gap:6px;margin:4px 0 0;overflow-x:auto;white-space:nowrap;border-bottom:1px solid #4a4d52;scrollbar-width:none}
+#bl-tabs .navlink{flex-shrink:0;border-radius:0;padding:10px 8px 11px;border-bottom:3px solid transparent;color:#9aa0a6;font-size:15px;background:none}
+#bl-tabs .navlink.on{color:#e8eaed;border-bottom-color:#e8eaed}
+body:has(#view-blog.active),body:has(#view-blog.active) .top{background:#000}
 </style>
 <script>window.__API_BASE__ = '';</script>
 <script>try{var t=localStorage.getItem('nx_theme');if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
@@ -431,7 +470,7 @@ body:has(#view-chat.active.started){background:#000}
     <div class="exams">
       <div class="exams-head"><h2>Blogs <button type="button" class="info" data-info="blog" aria-label="Information">i</button></h2><button class="btn primary" id="bl-new">+ Écrire</button></div>
       <input id="bl-q" type="hidden">
-      <div id="bl-tabs" style="display:flex;gap:8px;margin:12px 0;flex-wrap:wrap"><button type="button" class="navlink" data-t="chat">← Discussion</button><button type="button" class="navlink on" data-t="mine">Mon blog</button><button type="button" class="navlink" data-t="posts">Produit / service</button><button type="button" class="navlink" data-t="other">Autre</button><button type="button" class="navlink" data-t="exam">School</button></div>
+      <div id="bl-tabs"><button type="button" class="navlink" data-t="chat">← Discussion</button><button type="button" class="navlink on" data-t="mine">Mon blog</button><button type="button" class="navlink" data-t="posts">Produit / service</button><button type="button" class="navlink" data-t="other">Autre</button><button type="button" class="navlink" data-t="exam">School</button></div>
       <p id="bl-who" class="muted" style="margin:0 0 12px" hidden></p>
       <div id="bl-list"></div>
     </div>
@@ -852,6 +891,34 @@ body:has(#view-chat.active.started){background:#000}
       if (m === 'POST') { await db('contact_requests?id=eq.' + encodeURIComponent(body.id), { method: 'PATCH', body: JSON.stringify({ status: body.status === 'accepted' ? 'accepted' : 'declined' }) }); return res({ ok: true }); }
       return res({ requests: await db('contact_requests?to_user=eq.' + sess().user.id + '&select=*&order=created_at.desc') });
     }
+    if (path === '/api/social') {
+      var sids = String(u.searchParams.get('ids') || '').split(',').filter(Boolean).slice(0, 200);
+      if (!sids.length) return res({ stats: [] });
+      return res({ stats: await db('rpc/nx_post_stats', { method: 'POST', body: JSON.stringify({ ids: sids }) }) });
+    }
+    if (path === '/api/like' && m === 'POST') {
+      var meL = sess().user.id, pidL = String(body.post_id);
+      if (body.on) {
+        var rl = await real(SB + '/rest/v1/post_likes', { method: 'POST', headers: hdr(), body: JSON.stringify({ post_id: pidL, user_id: meL }) });
+        if (!rl.ok && rl.status !== 409) return fail('J’aime impossible', rl.status);
+      } else await db('post_likes?post_id=eq.' + encodeURIComponent(pidL) + '&user_id=eq.' + meL, { method: 'DELETE' });
+      return res({ ok: true });
+    }
+    if (path === '/api/comments') {
+      var meC = sess().user.id;
+      if (m === 'DELETE') { await db('post_comments?id=eq.' + encodeURIComponent(u.searchParams.get('id')), { method: 'DELETE' }); return res({ ok: true }); }
+      if (m === 'POST') {
+        var txt = String(body.body || '').trim().slice(0, 500); if (!txt) return fail('Écris un commentaire.');
+        await db('post_comments', { method: 'POST', body: JSON.stringify({ post_id: String(body.post_id), user_id: meC, body: txt }) });
+        return res({ ok: true });
+      }
+      var pidC = encodeURIComponent(u.searchParams.get('post'));
+      var coms = await db('post_comments?post_id=eq.' + pidC + '&select=*&order=created_at.asc') || [];
+      var owner = []; try { owner = await db('posts?id=eq.' + pidC + '&select=user_id'); } catch (e) {}
+      var who = {}, cids = coms.map(function (c) { return c.user_id; }).filter(function (v, i, a) { return v && a.indexOf(v) === i; });
+      if (cids.length) { try { (await db('students?user_id=in.(' + cids.join(',') + ')&select=user_id,full_name,avatar_url')).forEach(function (r) { who[r.user_id] = r; }); } catch (e) {} }
+      return res({ comments: coms.map(function (c) { var w = who[c.user_id] || {}; return { id: c.id, body: c.body, created_at: c.created_at, name: w.full_name || 'Membre', avatar: photoList(w.avatar_url)[0] || '', canDelete: c.user_id === meC || !!(owner && owner[0] && owner[0].user_id === meC) }; }) });
+    }
     if (path === '/api/posts') {
       var uid2 = sess().user.id;
       if (m === 'DELETE') { await db('posts?id=eq.' + encodeURIComponent(u.searchParams.get('id')), { method: 'DELETE' }); return res({ ok: true }); }
@@ -870,7 +937,12 @@ body:has(#view-chat.active.started){background:#000}
       }
       var allp = await db('posts?select=*&order=created_at.desc');
       var qq = norm(u.searchParams.get('q')), mine = u.searchParams.get('mine'), uidq = u.searchParams.get('uid');
-      return res({ posts: allp.filter(function (x) { return (!mine || x.user_id === uid2) && (!uidq || x.user_id === uidq) && (x.is_public !== false || x.user_id === uid2) && (!qq || norm([x.title, x.body, x.author, x.kind].join(' ')).indexOf(qq) >= 0); }).map(function (x) { x.mine = x.user_id === uid2; x.has_text = !!x.file_text; delete x.file_text; return x; }) });
+      var pubs = allp.filter(function (x) { return x.is_public !== false; });
+      var shown = allp.filter(function (x) { return (!mine || x.user_id === uid2) && (!uidq || x.user_id === uidq) && (x.is_public !== false || x.user_id === uid2) && (!qq || norm([x.title, x.body, x.author, x.kind].join(' ')).indexOf(qq) >= 0); }).map(function (x) { x.mine = x.user_id === uid2; x.has_text = !!x.file_text; delete x.file_text; var av = availability(x, pubs); x.finished = av.done; x.upd = av.upd || ''; return x; });
+      var pids = shown.map(function (x) { return x.user_id; }).filter(function (v, i, a) { return v && a.indexOf(v) === i; });
+      if (pids.length) { try { var pav = {}; (await db('students?user_id=in.(' + pids.join(',') + ')&select=user_id,avatar_url')).forEach(function (r) { pav[r.user_id] = photoList(r.avatar_url)[0] || ''; }); shown.forEach(function (x) { x.avatar = pav[x.user_id] || ''; }); } catch (e) {} }
+      try { await enrich(shown.filter(function (x) { return x.kind === 'produit'; })); } catch (e) {}
+      return res({ posts: shown });
     }
     if (path === '/api/exams') {
       var list = (await db('exams?select=*')).map(toExam);
@@ -1067,7 +1139,7 @@ body:has(#view-chat.active.started){background:#000}
     if (p.file_url) return `<div class="g-item"><a class="g-title" href="${esc(p.file_url)}" target="_blank" rel="noopener">${esc(p.title)}</a><a class="g-file" href="${esc(p.file_url)}" target="_blank" rel="noopener">📄 Ouvrir le fichier</a></div>`;
     const imgs = p.images || [], price = p.kind === 'produit' && p.price != null && p.price !== '' ? fcfa(p.price) : '';
     const text = [price, p.body].filter(Boolean).join(' · '), date = fdate(p.created_at);
-    const detail = imgs.map(x => `<figure class="ans-fig"><img src="${esc(x)}" alt="${esc(p.title)}" data-src="${esc(x)}">${sideBadge(x)}</figure>`).join('') + (p.finished ? '<span class="tag">Terminé</span>' : '') + (p.body ? `<p style="white-space:pre-wrap">${esc(p.body)}</p>` : '') + (p.kind === 'produit' ? shopHtml(p) : '') + `<small style="display:block;margin-top:10px"><a href="#" class="srclink" data-q="${esc(p.title)}" data-k="${esc(p.kind)}" data-u="${esc(p.user_id || '')}" data-n="${esc(p.author)}">Source : blog de ${esc(p.author)}</a></small>`;
+    const detail = imgs.map(x => `<figure class="ans-fig"><img src="${esc(x)}" alt="${esc(p.title)}" data-src="${esc(x)}">${sideBadge(x)}</figure>`).join('') + (p.finished ? '<span class="tag">Terminé</span>' : '') + (p.body ? `<p style="white-space:pre-wrap">${esc(p.body)}</p>` : '') + (p.kind === 'produit' ? shopHtml(p) : '') + `<small style="display:block;margin-top:10px"><a href="#" class="srclink" data-q="${esc(p.title)}" data-k="${esc(p.kind)}" data-u="${esc(p.user_id || '')}" data-n="${esc(p.author)}">Source : blog de ${esc(p.author)}</a></small>` + socialBar(p);
     return `<div class="g-item">${headHtml(p.author, p.user_id, p.avatar)}<button type="button" class="g-title" data-open>${esc(p.title)}</button>${p.finished ? '<span class="tag">Terminé</span>' : ''}<div class="g-row"><p class="g-snip">${date ? esc(date) + (text ? ' — ' : '') : ''}${bold(text, toks)}</p>${thumbHtml(imgs[0], p.title)}</div><template>${detail}</template></div>`;
   }
   function personParts(m) {
@@ -1134,7 +1206,7 @@ body:has(#view-chat.active.started){background:#000}
     const open = e.target.closest('[data-open],[data-ref]');
     if (open) {
       const item = open.dataset.ref != null ? box.querySelectorAll('.g-item')[+open.dataset.ref] : open.closest('.g-item'), t = item && item.querySelector('template'); if (!t) return;
-      $('#pf-n').textContent = item.querySelector('.g-title').textContent; $('#pf-b').innerHTML = t.innerHTML; $('#pf-ov').hidden = false; $('#pf-ov .sheet').scrollTop = 0; return;
+      $('#pf-n').textContent = item.querySelector('.g-title').textContent; $('#pf-b').innerHTML = t.innerHTML; $('#pf-ov').hidden = false; $('#pf-ov .sheet').scrollTop = 0; loadSocial($('#pf-b')); return;
     }
     const bm = e.target.closest('[data-bm]');
     if (bm) {
@@ -1205,6 +1277,52 @@ body:has(#view-chat.active.started){background:#000}
     bar.querySelectorAll('[data-a=up],[data-a=down]').forEach(x => x.classList.remove('on')); b.classList.add('on');
     const up = b.dataset.a === 'up';
     try { await api('/api/feedback', { method: 'POST', body: JSON.stringify({ kind: up ? 'compliment' : 'problème', message: (up ? '👍 Réponse utile' : '👎 Réponse pas utile') + ' — « ' + qtxt + ' »\nRéponse : ' + ans.slice(0, 220) }) }); toast('Merci pour ton avis'); } catch (er) { toast('Avis non envoyé'); }
+  });
+
+  /* ---------- j'aime, commentaires, partage ---------- */
+  const socialBar = p => `<div class="x-soc" data-post="${esc(p.id)}" data-t="${esc(p.title)}"><div class="x-acts"><button type="button" data-s="com" aria-label="Commenter">${I('<path d="M21 11.5a8.4 8.4 0 0 1-9 8.4 9 9 0 0 1-3.6-.8L3 20.5l1.5-4.6A8.4 8.4 0 1 1 21 11.5z"/>')}<span></span></button><button type="button" data-s="like" aria-label="J’aime" aria-pressed="false">${I('<path d="M12 20.5S3.5 15.4 3.5 9.2A4.7 4.7 0 0 1 12 6.4a4.7 4.7 0 0 1 8.5 2.8c0 6.2-8.5 11.3-8.5 11.3z"/>')}<span></span></button><button type="button" data-s="share" aria-label="Partager">${I('<path d="M12 15V3M8 7l4-4 4 4M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/>')}</button></div><div class="x-coms" hidden></div></div>`;
+  const SOC_OFF = 'Les j’aime et les commentaires ne sont pas encore disponibles.';
+  const compact = n => n > 0 ? Number(n).toLocaleString('fr-FR', { notation: 'compact' }) : '';
+  const barsOf = id => [...document.querySelectorAll('.x-soc')].filter(x => x.dataset.post === String(id));
+  function paint(id, st) {
+    barsOf(id).forEach(box => {
+      if (st.likes !== undefined) { const b = box.querySelector('[data-s=like]'); b.dataset.n = st.likes; b.querySelector('span').textContent = compact(st.likes); }
+      if (st.liked !== undefined) { const b = box.querySelector('[data-s=like]'); b.classList.toggle('on', st.liked); b.setAttribute('aria-pressed', st.liked); }
+      if (st.comments !== undefined) box.querySelector('[data-s=com] span').textContent = compact(st.comments);
+    });
+  }
+  async function loadSocial(root) {
+    const ids = [...new Set([...root.querySelectorAll('.x-soc')].map(x => x.dataset.post))]; if (!ids.length) return;
+    try { const d = await api('/api/social?ids=' + encodeURIComponent(ids.join(','))); (d.stats || []).forEach(x => paint(x.post_id, { likes: Number(x.likes), comments: Number(x.comments), liked: !!x.liked })); } catch (e) {}
+  }
+  async function loadComs(box) {
+    const area = box.querySelector('.x-coms'), id = box.dataset.post;
+    area.innerHTML = '<p class="muted">Chargement…</p>';
+    try {
+      const d = await api('/api/comments?post=' + encodeURIComponent(id)), a = d.comments || [];
+      area.innerHTML = (a.length ? a.map(c => `<div class="x-com"><span class="x-av small">${xAv(c.name, c.avatar)}</span><div class="x-main"><div class="x-head"><b class="x-name">${esc(c.name)}</b><span class="x-time">· ${esc(xWhen(c.created_at))}</span></div><p class="x-text">${esc(c.body)}</p>${c.canDelete ? `<button type="button" class="x-del" data-s="del" data-id="${esc(c.id)}">Supprimer</button>` : ''}</div></div>`).join('') : '<p class="muted">Aucun commentaire. Écris le premier.</p>') + '<form class="x-form"><input maxlength="500" placeholder="Écrire un commentaire" aria-label="Ton commentaire" autocomplete="off" required><button type="submit" class="btn primary">Publier</button></form>';
+      paint(id, { comments: a.length });
+    } catch (e) { area.innerHTML = `<p class="muted">${SOC_OFF}</p>`; }
+  }
+  document.addEventListener('click', async e => {
+    const b = e.target.closest('.x-soc [data-s]'); if (!b) return;
+    const box = b.closest('.x-soc'), id = box.dataset.post, act = b.dataset.s;
+    if (act === 'com') { const area = box.querySelector('.x-coms'); area.hidden = !area.hidden; if (!area.hidden) loadComs(box); return; }
+    if (act === 'share') { const t = box.dataset.t + '\n\nNeXt : ' + location.origin; if (navigator.share) { try { await navigator.share({ text: t }); } catch (er) {} } else copyText(t); return; }
+    if (act === 'del') { if (!confirm('Supprimer ce commentaire ?')) return; try { await api('/api/comments?id=' + encodeURIComponent(b.dataset.id), { method: 'DELETE' }); loadComs(box); } catch (er) { toast('Suppression impossible'); } return; }
+    if (b.dataset.busy) return;
+    const was = b.classList.contains('on'), n = Number(b.dataset.n || 0);
+    b.dataset.busy = '1'; paint(id, { liked: !was, likes: Math.max(0, n + (was ? -1 : 1)) });
+    try { await api('/api/like', { method: 'POST', body: JSON.stringify({ post_id: id, on: !was }) }); }
+    catch (er) { paint(id, { liked: was, likes: n }); toast(SOC_OFF); }
+    delete b.dataset.busy;
+  });
+  document.addEventListener('submit', async e => {
+    const f = e.target.closest('.x-form'); if (!f) return; e.preventDefault();
+    const box = f.closest('.x-soc'), input = f.querySelector('input'), btn = f.querySelector('button'), text = input.value.trim(); if (!text || btn.disabled) return;
+    btn.disabled = true;
+    try { await api('/api/comments', { method: 'POST', body: JSON.stringify({ post_id: box.dataset.post, body: text }) }); await loadComs(box); }
+    catch (er) { toast('Commentaire non publié. Réessaie.'); btn.disabled = false; }
   });
 
   /* ---------- source d'une personne : profil ---------- */
@@ -1355,6 +1473,16 @@ body:has(#view-chat.active.started){background:#000}
       r.readAsDataURL(file);
     });
   }
+  const xWhen = d => { const t = new Date(d), n = (Date.now() - t) / 6e4; if (isNaN(n)) return ''; if (n < 60) return Math.max(1, Math.floor(n)) + ' min'; if (n < 1440) return Math.floor(n / 60) + ' h'; if (n < 10080) return Math.floor(n / 1440) + ' j'; return t.toLocaleDateString('fr-FR', t.getFullYear() === new Date().getFullYear() ? { day: 'numeric', month: 'short' } : { day: 'numeric', month: 'short', year: 'numeric' }); };
+  const xAv = (name, src) => src ? `<img src="${esc(src)}" alt="">` : esc(initials(name));
+  function xImages(p) {
+    const a = p.images || []; if (!a.length) return '';
+    return `<div class="x-imgs n${Math.min(a.length, 4)}">${a.slice(0, 4).map((src, k) => `<div class="x-ph"><img src="${esc(src)}" alt="${esc(p.title)}" data-src="${esc(src)}" data-k="${k}" loading="lazy">${sideBadge(src)}${k === 3 && a.length > 4 ? `<span class="x-plus">+${a.length - 4}</span>` : ''}</div>`).join('')}</div>`;
+  }
+  function xPost(p, i) {
+    const long = String(p.body || '').length > 280 || String(p.body || '').split('\n').length > 6;
+    return `<article class="x-post" data-i="${i}"><button type="button" class="x-av" data-act="blog" data-i="${i}" aria-label="Voir le blog de ${esc(p.author)}">${xAv(p.author, p.avatar)}</button><div class="x-main"><div class="x-head"><button type="button" class="x-name" data-act="blog" data-i="${i}">${esc(p.author)}</button><span class="x-time">· ${esc(xWhen(p.created_at))}</span><button type="button" class="x-more" data-act="menu" aria-label="Options">⋮</button></div><div class="x-menu" hidden>${p.mine ? `<button type="button" class="btn" data-act="edit" data-i="${i}">Modifier</button><button type="button" class="btn" data-act="del" data-i="${i}">Supprimer</button>` : `<button type="button" class="btn" data-act="blog" data-i="${i}">Voir le blog de ${esc(p.author)}</button>`}</div>${p.is_public === false || p.finished || blTab === 'author' ? `<div class="x-tags">${blTab === 'author' ? `<span class="tag">${esc(kindLabel(p.kind))}</span>` : ''}${p.is_public === false ? '<span class="tag">Privé</span>' : ''}${p.finished ? '<span class="tag">Terminé</span>' : ''}</div>` : ''}<h3 class="x-title">${esc(p.title)}</h3>${p.body ? `<p class="x-text${long ? ' clamp' : ''}">${esc(p.body)}</p>${long ? '<button type="button" class="x-see" data-act="see">Voir plus</button>' : ''}` : ''}${xImages(p)}${p.file_url ? `<a class="x-file" href="${esc(p.file_url)}" target="_blank" rel="noopener">📄 ${esc(p.file_name || 'Fichier')}</a>` : ''}${p.kind === 'produit' ? `<div class="x-shop">${shopHtml(p)}</div>` : ''}${socialBar(p)}</div></article>`;
+  }
   function blRender() {
     const box = $('#bl-list');
     if (!blData.length) { box.innerHTML = '<p class="muted">Rien pour le moment. Sois le premier à publier : appuie sur « + Écrire ».</p>'; return; }
@@ -1363,23 +1491,33 @@ body:has(#view-chat.active.started){background:#000}
       box.innerHTML = items.length ? `<div class="bl-grid">${items.map(i => `<figure><img src="${esc(i.src)}" alt="${esc(i.p.title)}" data-src="${esc(i.src)}"><figcaption>Source : ${esc(i.p.author)} — ${esc(i.p.title)}</figcaption></figure>`).join('')}</div>` : '<p class="muted">Aucune image trouvée.</p>';
       return;
     }
-    box.innerHTML = blData.map((p, i) => `<article class="bl-card"><span class="tag">${esc(kindLabel(p.kind))}</span>${p.is_public === false ? ' <span class="tag">Privé</span>' : ''}<h3>${esc(p.title)}</h3><p>${esc(p.body)}</p>${(p.images || []).length ? `<div class="bl-imgs">${p.images.map(s => `<span class="th"><img src="${esc(s)}" alt="" data-src="${esc(s)}">${sideBadge(s)}</span>`).join('')}</div>` : ''}${p.kind === 'produit' ? shopHtml(p) : ''}${p.file_url ? `<small><a href="${esc(p.file_url)}" target="_blank" rel="noopener">📄 ${esc(p.file_name || 'Fichier')}</a></small>` : ''}<small>Source : blog de ${esc(p.author)} · ${new Date(p.created_at).toLocaleDateString('fr-FR')}</small>${p.mine ? `<div class="bl-act"><button type="button" class="btn" data-act="edit" data-i="${i}">Modifier</button><button type="button" class="btn" data-act="del" data-i="${i}">Supprimer</button></div>` : ''}</article>`).join('');
+    box.innerHTML = blData.map(xPost).join('');
+    loadSocial(box);
   }
   async function loadBlog() {
     $('#bl-list').innerHTML = '<p class="muted">Chargement…</p>';
     try { const d = await api('/api/posts?q=' + encodeURIComponent($('#bl-q').value.trim()) + (blTab === 'mine' ? '&mine=1' : '') + (blTab === 'author' ? '&uid=' + encodeURIComponent(blAuthor) : '')); blData = (d.posts || []).filter(p => blTab === 'author' ? true : blTab === 'exam' ? p.kind === 'épreuve' : p.kind === (blTab === 'posts' ? 'produit' : blTab === 'other' ? 'divers' : 'autre')); blRender(); }
     catch (e) { $('#bl-list').innerHTML = '<p class="err">Impossible de charger les blogs.</p>'; }
   }
-  function initBlog() { $('#bl-q').value = blPre; blPre = ''; $('#bl-who').hidden = blTab !== 'author'; $('#bl-who').textContent = 'Blog de ' + blAuthorName + ' : toutes les publications publiques'; document.querySelectorAll('#bl-tabs button').forEach(b => b.classList.toggle('on', b.dataset.t === blTab)); loadBlog(); }
+  function initBlog() { $('#bl-q').value = blPre; blPre = ''; $('#bl-who').hidden = blTab !== 'author'; $('#bl-who').textContent = 'Blog de ' + blAuthorName + ' : toutes les publications publiques'; document.querySelectorAll('#bl-tabs button').forEach(b => b.classList.toggle('on', b.dataset.t === blTab)); const on = $('#bl-tabs .on'); if (on) { const bar = $('#bl-tabs'); bar.scrollLeft = Math.max(0, on.offsetLeft - bar.offsetLeft - (bar.clientWidth - on.offsetWidth) / 2); } loadBlog(); }
   function blPrev() {
     $('#bl-prev').innerHTML = blImgs.map((s, i) => `<span class="thw"><img src="${esc(s)}" data-i="${i}" alt="Photo ${i + 1}"><button type="button" data-side="${i}">${blSides[i] === 'verso' ? 'Verso' : (blSides[i] === 'recto' ? 'Recto' : 'Recto / verso ?')}</button></span>`).join('') + (blImgs.length ? '<p class="muted" style="font-size:12px;margin:0">Touche le bouton sous une photo pour choisir Recto ou Verso. Touche la photo pour la retirer.</p>' : '');
   }
   function blOpen(p) { blEdit = p || null; blImgs = p ? (p.images || []).map(s => s.split('#')[0]) : []; blSides = p ? (p.images || []).map(s => s.split('#')[1] || '') : []; blFile = p && p.file_url ? { name: p.file_name || 'Fichier', url: p.file_url, old: true } : null; blFileSt(); $('#bl-st').textContent = p ? 'Modifier l’article' : 'Nouvel article'; $('#bl-kind').value = p ? p.kind : 'produit'; $('#bl-vis').value = p && p.is_public === false ? '0' : '1'; $('#bl-title').value = p ? p.title : ''; $('#bl-body').value = p ? p.body : ''; $('#bl-err').textContent = ''; $('#bl-price').value = p && p.price != null ? p.price : ''; blLoc = p && p.lat != null ? { lat: p.lat, lng: p.lng } : null; blLocSt(); blShop(); blPrev(); blOv.hidden = false; }
   $('#bl-tabs').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; if (b.dataset.t === 'chat') { go('chat'); return; } blAuthor = ''; blTab = b.dataset.t; initBlog(); });
   $('#bl-list').addEventListener('click', async e => {
+    const ar = e.target.closest('[data-ask]');
+    if (ar) { linkClick(e); return; }
     const im = e.target.closest('img[data-src]');
-    if (im) { $('#viewer-body').innerHTML = `<img src="${esc(im.dataset.src)}" alt="">`; viewer.hidden = false; viewer.scrollTop = 0; return; }
+    if (im) {
+      const art = im.closest('.x-post'), post = art && im.dataset.k !== undefined ? blData[+art.dataset.i] : null, list = post ? post.images : [im.dataset.src];
+      $('#viewer-body').innerHTML = list.map(x => `<img src="${esc(x)}" alt="">`).join(''); viewer.hidden = false; viewer.scrollTop = 0;
+      const t = $('#viewer-body').children[+im.dataset.k || 0]; if (t && +im.dataset.k) t.scrollIntoView(); return;
+    }
     const b = e.target.closest('[data-act]'); if (!b) return; const p = blData[+b.dataset.i];
+    if (b.dataset.act === 'menu') { const mn = b.parentElement.nextElementSibling; mn.hidden = !mn.hidden; return; }
+    if (b.dataset.act === 'see') { const t = b.previousElementSibling, c = t.classList.toggle('clamp'); b.textContent = c ? 'Voir plus' : 'Voir moins'; return; }
+    if (b.dataset.act === 'blog') { blAuthor = p.user_id; blAuthorName = p.author; blTab = 'author'; initBlog(); window.scrollTo(0, 0); return; }
     if (b.dataset.act === 'del') { if (!confirm('Supprimer cet article ?')) return; try { await api('/api/posts?id=' + p.id, { method: 'DELETE' }); toast('Article supprimé'); loadBlog(); } catch (er) { toast('Suppression impossible'); } }
     else blOpen(p);
   });
