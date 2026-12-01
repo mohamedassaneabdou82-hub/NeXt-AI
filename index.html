@@ -1092,9 +1092,22 @@ body:has(#view-chat.active.started){background:#000}
     const w = wordsOf(x.title).map(nrm).join(' '), when = ago(x.date);
     return `<figure class="g-card" data-w=" ${esc(w)} "><div class="g-pic"><img src="${esc(x.src)}" alt="${esc(x.title)}" data-src="${esc(x.src)}">${sideBadge(x.src)}${when ? `<span class="g-ago">${esc(when)}</span>` : ''}</div><figcaption><span class="g-txt">${x.ref == null ? `<span class="g-cap">${esc(x.title)}</span>` : `<button type="button" class="g-cap" data-ref="${x.ref}">${esc(x.title)}</button>`}<span class="g-who">${esc(x.who)}</span></span><button type="button" class="g-bm" data-bm="${esc(x.src)}" data-t="${esc(x.title)}" data-n="${esc(x.who)}" data-d="${esc(x.date || '')}" aria-label="Enregistrer l’image">${BM}</button></figcaption></figure>`;
   }
-  function shopPanel(named, shop, toks) {
+  function gridHtml(imgs, toks) {
+    /* filtres : mots des titres qui permettent d'affiner les images */
+    const seen = new Map();
+    imgs.forEach(x => new Set(wordsOf(x.title)).forEach(w => { const k = nrm(w); if (k.length < 4 || toks.includes(k) || ['avec', 'pour', 'dans', 'vente', 'vends'].includes(k)) return; const c = seen.get(k) || { k, label: w, src: x.src, n: 0 }; c.n++; seen.set(k, c); }));
+    const chips = [...seen.values()].filter(c => c.n < imgs.length).sort((a, b) => b.n - a.n).slice(0, 6)
+      .map(c => `<button type="button" class="g-chip" data-chip="${esc(c.k)}"><img src="${esc(c.src)}" alt="">${esc(c.label.charAt(0).toUpperCase() + c.label.slice(1))}</button>`).join('') + `<button type="button" class="g-chip" data-chip="*"><span class="g-ico">${BM}</span>Enregistrées</button>`;
+    return `<div class="g-chips">${chips}</div><div class="g-grid g-main">${imgs.map(imgCard).join('')}</div><div class="g-grid g-saved" hidden></div><p class="g-empty muted"${imgs.length ? ' hidden' : ''}>Aucune image pour cette recherche.</p>`;
+  }
+  /* base : nombre de fiches déjà présentes dans « Tous », pour que chaque image ouvre la bonne fiche */
+  function shopPanel(named, shop, toks, base) {
+    const imgs = [];
+    shop.forEach((p, i) => { if (!p.file_url) (p.images || []).forEach(src => imgs.push({ src, title: p.title, who: p.author, date: p.created_at, ref: base + i })); });
     const offers = named.filter(m => m.offer).map(m => `<div class="g-item">${headHtml(m.name, m.user_id, String(m.avatar || '').split('|').filter(Boolean)[0])}<p class="g-offer">${esc(m.offer)}</p></div>`);
-    const html = shop.map(p => postItem(p, toks)).join('') + offers.join('');
+    /* un produit avec images est montré dans la grille : sa ligne reste cachée et sert à ouvrir la fiche */
+    const items = shop.map(p => { const h = postItem(p, toks); return !p.file_url && (p.images || []).length ? h.replace('<div class="g-item">', '<div class="g-item" hidden>') : h; });
+    const html = (imgs.length ? gridHtml(imgs, toks) : '') + items.join('') + offers.join('');
     return `<div data-panel="shop" hidden>${html || '<p class="g-empty muted">Aucun produit ou service pour le moment.</p>'}</div>`;
   }
   function resultsHtml(r, query) {
@@ -1107,12 +1120,7 @@ body:has(#view-chat.active.started){background:#000}
     named.forEach(addPhotos);
     posts.forEach((p, i) => { if (!p.file_url) (p.images || []).forEach(src => imgs.push({ src, title: p.title, who: p.author, date: p.created_at, ref: named.length + i })); });
     people.forEach((m, i) => addPhotos(m, named.length + posts.length + i));
-    /* filtres : mots des titres qui permettent d'affiner les images */
-    const seen = new Map();
-    imgs.forEach(x => new Set(wordsOf(x.title)).forEach(w => { const k = nrm(w); if (k.length < 4 || toks.includes(k) || ['avec', 'pour', 'dans', 'vente', 'vends'].includes(k)) return; const c = seen.get(k) || { k, label: w, src: x.src, n: 0 }; c.n++; seen.set(k, c); }));
-    const chips = [...seen.values()].filter(c => c.n < imgs.length).sort((a, b) => b.n - a.n).slice(0, 6)
-      .map(c => `<button type="button" class="g-chip" data-chip="${esc(c.k)}"><img src="${esc(c.src)}" alt="">${esc(c.label.charAt(0).toUpperCase() + c.label.slice(1))}</button>`).join('') + `<button type="button" class="g-chip" data-chip="*"><span class="g-ico">${BM}</span>Enregistrées</button>`;
-    return `<div class="gres"><div class="g-tabs" role="tablist"><button type="button" class="g-tab on" data-tab="all">Tous</button><button type="button" class="g-tab" data-tab="img">Images</button>${named.length ? '<button type="button" class="g-tab" data-tab="shop">Produit / service</button>' : ''}</div><div data-panel="all">${named.map(namedItem).join('') + posts.map(p => postItem(p, toks)).join('') + people.map(m => personItem(m, toks)).join('')}</div><div data-panel="img" hidden><div class="g-chips">${chips}</div><div class="g-grid g-main">${imgs.map(imgCard).join('')}</div><div class="g-grid g-saved" hidden></div><p class="g-empty muted"${imgs.length ? ' hidden' : ''}>Aucune image pour cette recherche.</p></div>${named.length ? shopPanel(named, r.shop || [], toks) : ''}</div>`;
+    return `<div class="gres"><div class="g-tabs" role="tablist"><button type="button" class="g-tab on" data-tab="all">Tous</button><button type="button" class="g-tab" data-tab="img">Images</button>${named.length ? '<button type="button" class="g-tab" data-tab="shop">Produit / service</button>' : ''}</div><div data-panel="all">${named.map(namedItem).join('') + posts.map(p => postItem(p, toks)).join('') + people.map(m => personItem(m, toks)).join('')}</div><div data-panel="img" hidden>${gridHtml(imgs, toks)}</div>${named.length ? shopPanel(named, r.shop || [], toks, named.length + posts.length + people.length) : ''}</div>`;
   }
   const savedKey = () => convKey().replace('convs', 'saved');
   const loadSaved = () => { try { return JSON.parse(localStorage.getItem(savedKey()) || '[]'); } catch (e) { return []; } };
@@ -1137,8 +1145,8 @@ body:has(#view-chat.active.started){background:#000}
     }
     const chip = e.target.closest('[data-chip]');
     if (chip) {
-      const on = !chip.classList.contains('on'), main = box.querySelector('.g-main'), sv = box.querySelector('.g-saved'), empty = box.querySelector('.g-empty'), k = on ? chip.dataset.chip : '';
-      box.querySelectorAll('[data-chip]').forEach(x => x.classList.toggle('on', on && x === chip));
+      const pane = chip.closest('[data-panel]'), on = !chip.classList.contains('on'), main = pane.querySelector('.g-main'), sv = pane.querySelector('.g-saved'), empty = pane.querySelector('.g-empty'), k = on ? chip.dataset.chip : '';
+      pane.querySelectorAll('[data-chip]').forEach(x => x.classList.toggle('on', on && x === chip));
       main.hidden = k === '*'; sv.hidden = k !== '*';
       main.querySelectorAll('.g-card').forEach(c => c.hidden = !!k && k !== '*' && c.dataset.w.indexOf(' ' + k + ' ') < 0);
       if (k === '*') { sv.innerHTML = loadSaved().map(imgCard).join(''); syncSaved(sv); }
