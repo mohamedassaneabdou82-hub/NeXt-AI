@@ -278,7 +278,7 @@ html.kb,html.kb body{overflow:hidden}
 .side{background:#000;border-right:1px solid var(--line);flex-direction:column}
 body:has(#view-chat.active.started){background:#000}
 /* résultats : Tous / Images */
-.m-bot:has(.gres){align-self:stretch}
+.m-bot:has(.gres),.m-bot:has(.pf){align-self:stretch}
 .gres{white-space:normal;margin-top:4px}
 .g-tabs{display:flex;gap:34px;border-bottom:1px solid #4a4d52;padding:0 4px}
 .g-tab{border:0;background:none;padding:10px 0 12px;color:#9aa0a6;font-size:16px;font-weight:500;border-bottom:3px solid transparent;margin-bottom:-1px}
@@ -638,11 +638,6 @@ body:has(#view-chat.active.started){background:#000}
     return total + bonus;
   }
   function isSchoolProf(s) { return /(etudiant|eleve|student|lyceen|collegien|ecolier)/.test(norm(s)); }
-  function whyNote(tobj, o) {
-    var f = [['son produit ou service', o.offer], ['ses compétences', o.skills], ['sa filière', o.field], ['son nom', o.nameOk === false ? '' : o.name]], found = [];
-    tobj.forEach(function (x) { for (var i = 0; i < f.length; i++) { if (scoreText([x.n], f[i][1]) > 0) { found.push('« ' + x.o + ' » correspond à ' + f[i][0]); break; } } });
-    return found.slice(0, 2).join(' et ');
-  }
   var STRONG_SELF = /\b(termine|terminee|termines|epuise|epuisee|indisponible|rupture)\b|\bplus disponible\b|\bplus de stock\b/;
   var STRONG_UP = /\b(termine|terminee|termines|epuise|epuisee|indisponible|rupture|vendu|vendue|fini|finie|finis)\b|\bplus disponible\b|\bplus de stock\b/;
   var BACK = /\ba nouveau\b|\bde nouveau\b|\bretour en stock\b|\breapprovisionne\b|\bnouveau stock\b/;
@@ -660,11 +655,10 @@ body:has(#view-chat.active.started){background:#000}
     var me = sess().user.id, cs = await db('contacts?user_id=in.(' + ids + ')&select=user_id,phone'), rq = await db('contact_requests?from_user=eq.' + me + '&to_user=in.(' + ids + ')&select=to_user,status');
     items.forEach(function (x) { var c = cs.filter(function (k) { return k.user_id === x.user_id; })[0], r2 = rq.filter(function (k) { return k.to_user === x.user_id; })[0]; x.phone = c && c.phone ? c.phone : ''; x.req = r2 ? r2.status : ''; x.me = x.user_id === me; });
   }
-  function personNote(o, why) {
+  function personNote(o) {
     var s = o.name + (o.field ? ' est en ' + o.field : ' est membre de NeXt');
     if (o.offer) s += ' et propose : ' + (o.offer.length > 80 ? o.offer.slice(0, 80) + '…' : o.offer);
     s += '.';
-    if (why) s += ' Ce profil ressort ici car ' + why + '.';
     return s;
   }
   var STOP = ['les','des','une','que','qui','pour','avec','dans','cherche','je','un','le','la','de','du','et','en','au','sur','quelqu','trouver','veux','besoin','partenaire','partenaires','etudiant','etudiants','membre','membres','tous','toutes','toute','tout','filiere','filieres','niveau','donne','donnes','donnez','moi','liste','toi','trouve','montre','montrer','svp','stp'];
@@ -806,7 +800,7 @@ body:has(#view-chat.active.started){background:#000}
         }).filter(function (x) { return x.n > 0; }).sort(function (a, b) { return b.n - a.n; }).slice(0, 10);
       }
       try { await enrich(scored.map(function (x) { return x.p; })); } catch (e) {}
-      scored.forEach(function (x) { x.p.note = personNote(x.p, whyNote(tobj, x.p)); if (!x.p.nameOk) { x.p.skills = ''; x.p.profession = ''; } });
+      scored.forEach(function (x) { x.p.note = personNote(x.p); x.p.byName = x.p.nameOk && rankText(toks, x.p.name) > 0; if (!x.p.nameOk) { x.p.skills = ''; x.p.profession = ''; } });
       var ps = []; try { ps = await db('posts?select=*&is_public=eq.true&order=created_at.desc'); } catch (e) {}
       var LIM = (asksExam || qw.some(function (x) { return /^(tous|toutes)$/.test(x.n); })) ? 30 : 10;
       var pm = ps.filter(function (x) { return school || x.kind !== 'épreuve'; }).map(function (x) {
@@ -1047,7 +1041,7 @@ body:has(#view-chat.active.started){background:#000}
       bot.innerHTML = esc(r.answer) + resultsHtml(r, text);
       syncSaved(bot);
     } catch (err) { bot.classList.add('none'); bot.textContent = 'NeXt est momentanément indisponible. Réessaie dans un instant.'; }
-    if (bot.querySelector('.gres')) thread.scrollTop = bot.offsetTop - thread.offsetTop - 60; else thread.scrollTop = thread.scrollHeight;
+    if (bot.querySelector('.gres, .pf')) thread.scrollTop = bot.offsetTop - thread.offsetTop - 60; else thread.scrollTop = thread.scrollHeight;
     if (hadAtt.length && !visionUsed) bot.insertAdjacentHTML('beforeend', '<span class="src">Cette pièce jointe n’a pas pu être analysée : la réponse se base sur ton texte.</span>');
     bot.insertAdjacentHTML('beforeend', actsHtml(text));
     saveConv(text);
@@ -1071,11 +1065,22 @@ body:has(#view-chat.active.started){background:#000}
     const detail = imgs.map(x => `<figure class="ans-fig"><img src="${esc(x)}" alt="${esc(p.title)}" data-src="${esc(x)}">${sideBadge(x)}</figure>`).join('') + (p.finished ? '<span class="tag">Terminé</span>' : '') + (p.body ? `<p style="white-space:pre-wrap">${esc(p.body)}</p>` : '') + (p.kind === 'produit' ? shopHtml(p) : '') + `<small style="display:block;margin-top:10px"><a href="#" class="srclink" data-q="${esc(p.title)}" data-k="${esc(p.kind)}" data-u="${esc(p.user_id || '')}" data-n="${esc(p.author)}">Source : blog de ${esc(p.author)}</a></small>`;
     return `<div class="g-item">${headHtml(p.author, p.user_id, p.avatar)}<button type="button" class="g-title" data-open>${esc(p.title)}</button>${p.finished ? '<span class="tag">Terminé</span>' : ''}<div class="g-row"><p class="g-snip">${date ? esc(date) + (text ? ' — ' : '') : ''}${bold(text, toks)}</p>${thumbHtml(imgs[0], p.title)}</div><template>${detail}</template></div>`;
   }
-  function personItem(m, toks) {
+  function personParts(m) {
     const photos = String(m.avatar || '').split('|').filter(Boolean).slice(0, 3), sub = m.field || m.offer || '';
     const tile = (t, v) => v ? `<div class="pf-tile"><b>${esc(t)}</b><span>${esc(v)}</span></div>` : '';
     const contact = m.phone ? `<div class="pf-tile wide"><b>Contact</b><div class="pact"><a class="call" href="${telHref(m.phone)}">${esc(m.phone)}</a><a class="wa" href="${waHref(m.phone)}" target="_blank" rel="noopener">WhatsApp</a></div></div>` : (m.me ? '' : `<div class="pf-tile wide"><b>Contact</b>${m.req === 'pending' ? '<span>Demande envoyée, en attente de réponse.</span>' : (m.req === 'declined' ? '<span>Demande refusée.</span>' : `<button type="button" class="btn" data-ask="${esc(m.user_id)}">Demander à être contacté</button>`)}</div>`);
-    const detail = `<div class="pf">${photosHtml(m)}<div class="pf-tiles">${tile('Filière', m.field)}${tile('Compétences', m.skills)}${tile('Produit ou service', m.offer)}${tile('Profession', m.profession)}${contact}</div><p class="pf-c">${esc(m.note || '')}</p><small style="display:block"><a class="srclink" ${blogAttrs(m.name, m.user_id)}>Source : blog de ${esc(m.name)}</a></small></div>`;
+    const body = `${photosHtml(m)}<div class="pf-tiles">${tile('Filière', m.field)}${tile('Compétences', m.skills)}${tile('Produit ou service', m.offer)}${tile('Profession', m.profession)}${contact}</div><p class="pf-c">${esc(m.note || '')}</p><small style="display:block"><a class="srclink" ${blogAttrs(m.name, m.user_id)}>Source : blog de ${esc(m.name)}</a></small>`;
+    return { photos, sub, body };
+  }
+  function profileCard(m) {
+    const sub = [m.field, m.offer].filter(Boolean).join(' · ');
+    return `<div class="pf" style="white-space:normal"><h3 class="pf-n">${esc(m.name)}</h3>${sub ? `<p class="pf-s">${esc(sub.length > 90 ? sub.slice(0, 90) + '…' : sub)}</p>` : ''}${personParts(m).body}</div>`;
+  }
+  function namedItem(m) {
+    return `<div class="g-item"><span class="g-title" hidden>${esc(m.name)}</span>${profileCard(m)}<template><div class="pf">${personParts(m).body}</div></template></div>`;
+  }
+  function personItem(m, toks) {
+    const { photos, sub, body } = personParts(m), detail = `<div class="pf">${body}</div>`;
     return `<div class="g-item">${headHtml(m.name, m.user_id, photos[0])}<button type="button" class="g-title" data-open>${esc(m.name + (sub ? ' - ' + (sub.length > 60 ? sub.slice(0, 60) + '…' : sub) : ''))}</button><div class="g-row"><p class="g-snip">${bold(m.note, toks)}</p>${thumbHtml(photos[0], m.name)}</div><template>${detail}</template></div>`;
   }
   function imgCard(x) {
@@ -1083,17 +1088,21 @@ body:has(#view-chat.active.started){background:#000}
     return `<figure class="g-card" data-w=" ${esc(w)} "><div class="g-pic"><img src="${esc(x.src)}" alt="${esc(x.title)}" data-src="${esc(x.src)}">${sideBadge(x.src)}${when ? `<span class="g-ago">${esc(when)}</span>` : ''}</div><figcaption><span class="g-txt">${x.ref == null ? `<span class="g-cap">${esc(x.title)}</span>` : `<button type="button" class="g-cap" data-ref="${x.ref}">${esc(x.title)}</button>`}<span class="g-who">${esc(x.who)}</span></span><button type="button" class="g-bm" data-bm="${esc(x.src)}" data-t="${esc(x.title)}" data-n="${esc(x.who)}" data-d="${esc(x.date || '')}" aria-label="Enregistrer l’image">${BM}</button></figcaption></figure>`;
   }
   function resultsHtml(r, query) {
-    const posts = r.posts || [], people = r.matches || [];
-    if (!posts.length && !people.length) return '<span class="src">Source : blogs NeXt (aucun résultat trouvé).</span>';
+    const posts = r.posts || [], all = r.matches || [];
+    if (!posts.length && !all.length) return '<span class="src">Source : blogs NeXt (aucun résultat trouvé).</span>';
+    /* ordre dans « Tous » : profils trouvés par leur nom, publications, autres profils */
+    const named = all.filter(m => m.byName), people = all.filter(m => !m.byName);
     const toks = wordsOf(query).map(nrm).filter(w => w.length > 2), imgs = [];
-    posts.forEach((p, i) => { if (!p.file_url) (p.images || []).forEach(src => imgs.push({ src, title: p.title, who: p.author, date: p.created_at, ref: i })); });
-    people.forEach((m, i) => String(m.avatar || '').split('|').filter(Boolean).slice(0, 3).forEach(src => imgs.push({ src, title: m.name, who: m.field || m.profession || 'NeXt', ref: posts.length + i })));
+    const addPhotos = (m, ref) => String(m.avatar || '').split('|').filter(Boolean).slice(0, 3).forEach(src => imgs.push({ src, title: m.name, who: m.field || m.profession || 'NeXt', ref }));
+    named.forEach(addPhotos);
+    posts.forEach((p, i) => { if (!p.file_url) (p.images || []).forEach(src => imgs.push({ src, title: p.title, who: p.author, date: p.created_at, ref: named.length + i })); });
+    people.forEach((m, i) => addPhotos(m, named.length + posts.length + i));
     /* filtres : mots des titres qui permettent d'affiner les images */
     const seen = new Map();
     imgs.forEach(x => new Set(wordsOf(x.title)).forEach(w => { const k = nrm(w); if (k.length < 4 || toks.includes(k) || ['avec', 'pour', 'dans', 'vente', 'vends'].includes(k)) return; const c = seen.get(k) || { k, label: w, src: x.src, n: 0 }; c.n++; seen.set(k, c); }));
     const chips = [...seen.values()].filter(c => c.n < imgs.length).sort((a, b) => b.n - a.n).slice(0, 6)
       .map(c => `<button type="button" class="g-chip" data-chip="${esc(c.k)}"><img src="${esc(c.src)}" alt="">${esc(c.label.charAt(0).toUpperCase() + c.label.slice(1))}</button>`).join('') + `<button type="button" class="g-chip" data-chip="*"><span class="g-ico">${BM}</span>Enregistrées</button>`;
-    return `<div class="gres"><div class="g-tabs" role="tablist"><button type="button" class="g-tab on" data-tab="all">Tous</button><button type="button" class="g-tab" data-tab="img">Images</button></div><div data-panel="all">${posts.map(p => postItem(p, toks)).join('') + people.map(m => personItem(m, toks)).join('')}</div><div data-panel="img" hidden><div class="g-chips">${chips}</div><div class="g-grid g-main">${imgs.map(imgCard).join('')}</div><div class="g-grid g-saved" hidden></div><p class="g-empty muted"${imgs.length ? ' hidden' : ''}>Aucune image pour cette recherche.</p></div></div>`;
+    return `<div class="gres"><div class="g-tabs" role="tablist"><button type="button" class="g-tab on" data-tab="all">Tous</button><button type="button" class="g-tab" data-tab="img">Images</button></div><div data-panel="all">${named.map(namedItem).join('') + posts.map(p => postItem(p, toks)).join('') + people.map(m => personItem(m, toks)).join('')}</div><div data-panel="img" hidden><div class="g-chips">${chips}</div><div class="g-grid g-main">${imgs.map(imgCard).join('')}</div><div class="g-grid g-saved" hidden></div><p class="g-empty muted"${imgs.length ? ' hidden' : ''}>Aucune image pour cette recherche.</p></div></div>`;
   }
   const savedKey = () => convKey().replace('convs', 'saved');
   const loadSaved = () => { try { return JSON.parse(localStorage.getItem(savedKey()) || '[]'); } catch (e) { return []; } };
@@ -1206,7 +1215,7 @@ body:has(#view-chat.active.started){background:#000}
   $('#rec-list').addEventListener('click', e => {
     const t = e.target.closest('button'); if (!t) return;
     const a = loadConvs(), id = t.dataset.open || t.dataset.menu || t.dataset.pin || t.dataset.ren || t.dataset.del, c = a.find(x => x.id === id); if (!c) return;
-    if (t.dataset.open) { thread.innerHTML = c.html; syncSaved(thread); view.classList.add('started'); curConv = c.id; openMenu = null; renderRecents(); go('chat'); closeSide(); thread.scrollTop = thread.scrollHeight; return; }
+    if (t.dataset.open) { thread.innerHTML = c.html.replace(/\s*Ce profil ressort ici car .*?(?=<\/p>)/g, ''); syncSaved(thread); view.classList.add('started'); curConv = c.id; openMenu = null; renderRecents(); go('chat'); closeSide(); thread.scrollTop = thread.scrollHeight; return; }
     if (t.dataset.menu) { openMenu = openMenu === id ? null : id; }
     else if (t.dataset.pin) { c.pinned = !c.pinned; storeConvs(a); openMenu = null; }
     else if (t.dataset.ren) { const n = prompt('Nouveau nom de la discussion', c.title); if (n && n.trim()) { c.title = n.trim().slice(0, 60); storeConvs(a); } openMenu = null; }
