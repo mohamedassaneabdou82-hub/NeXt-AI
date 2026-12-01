@@ -280,7 +280,8 @@ body:has(#view-chat.active.started){background:#000}
 /* résultats : Tous / Images */
 .m-bot:has(.gres),.m-bot:has(.pf){align-self:stretch}
 .gres{white-space:normal;margin-top:4px}
-.g-tabs{display:flex;gap:34px;border-bottom:1px solid #4a4d52;padding:0 4px}
+.g-offer{margin:0;color:#bdc1c6;font-size:14.5px;white-space:pre-wrap;overflow-wrap:anywhere}
+.g-tabs{display:flex;gap:28px;white-space:nowrap;overflow-x:auto;border-bottom:1px solid #4a4d52;padding:0 4px}
 .g-tab{border:0;background:none;padding:10px 0 12px;color:#9aa0a6;font-size:16px;font-weight:500;border-bottom:3px solid transparent;margin-bottom:-1px}
 .g-tab.on{color:#e8eaed;border-bottom-color:#e8eaed}
 .g-item{padding:16px 0;border-bottom:1px solid var(--line)}.g-item:last-child{border-bottom:0}
@@ -807,18 +808,22 @@ body:has(#view-chat.active.started){background:#000}
         var n = toks.length ? rankText(toks, x.title) : (asksExam ? scoreText(exToks, x.title) : 0);
         return { x: x, av: availability(x, ps), n: n };
       }).filter(function (y) { return y.n > 0; }).sort(function (a, b) { return (Number(a.av.done) - Number(b.av.done)) || (b.n - a.n); }).slice(0, LIM);
-      var po = pm.map(function (y) { return { id: y.x.id, kind: y.x.kind, title: y.x.title, body: String(y.x.body || '').slice(0, 1500), created_at: y.x.created_at, images: (y.x.images || []).slice(0, 10), author: y.x.author, user_id: y.x.user_id, price: y.x.price, lat: y.x.lat, lng: y.x.lng, finished: y.av.done, upd: y.av.upd || '', file_url: y.x.file_url || '', file_name: y.x.file_name || '' }; });
-      if (po.length) { try {
-        var avs = {}, aid = po.map(function (p) { return p.user_id; }).filter(function (v, i, a) { return v && a.indexOf(v) === i; });
+      var toItem = function (y) { return { id: y.x.id, kind: y.x.kind, title: y.x.title, body: String(y.x.body || '').slice(0, 1500), created_at: y.x.created_at, images: (y.x.images || []).slice(0, 10), author: y.x.author, user_id: y.x.user_id, price: y.x.price, lat: y.x.lat, lng: y.x.lng, finished: y.av.done, upd: y.av.upd || '', file_url: y.x.file_url || '', file_name: y.x.file_name || '' }; };
+      var po = pm.map(toItem);
+      var namedIds = scored.filter(function (x) { return x.p.byName; }).map(function (x) { return x.p.user_id; });
+      var shop = ps.filter(function (x) { return x.kind === 'produit' && namedIds.indexOf(x.user_id) >= 0; }).map(function (x) { return { x: x, av: availability(x, ps) }; }).sort(function (a, b) { return Number(a.av.done) - Number(b.av.done); }).slice(0, 30).map(toItem);
+      var both = po.concat(shop);
+      if (both.length) { try {
+        var avs = {}, aid = both.map(function (p) { return p.user_id; }).filter(function (v, i, a) { return v && a.indexOf(v) === i; });
         (await db('students?user_id=in.(' + aid.join(',') + ')&select=user_id,avatar_url')).forEach(function (r) { avs[r.user_id] = photoList(r.avatar_url)[0] || ''; });
-        po.forEach(function (p) { p.avatar = avs[p.user_id] || ''; });
+        both.forEach(function (p) { p.avatar = avs[p.user_id] || ''; });
       } catch (e) {} }
-      try { await enrich(po.filter(function (p) { return p.kind === 'produit'; })); } catch (e) {}
+      try { await enrich(both.filter(function (p) { return p.kind === 'produit'; })); } catch (e) {}
       if (!scored.length && !po.length) return res({ found: false, answer: asksExam ? 'Je n’ai trouvé aucune épreuve pour « ' + q60 + ' » pour l’instant. Tu peux en publier une dans ton blog.' : 'Je n’ai rien trouvé pour « ' + q60 + ' ». Si c’est un mot en langue locale, il n’a peut-être pas encore été écrit sur NeXt : essaie un mot voisin ou son équivalent en français. Chaque membre qui publie avec ce mot l’ajoute à NeXt.', matches: [], posts: [], sources: [] });
       var np = scored.length, na = po.length, what = [np ? np + (np > 1 ? ' personnes' : ' personne') : '', na ? na + (asksExam ? (na > 1 ? ' épreuves' : ' épreuve') : (na > 1 ? ' articles' : ' article')) : ''].filter(Boolean).join(' et ');
       var fin = po.filter(function (p) { return p.finished; });
       var srcs = scored.map(function (x) { return { label: 'Fiche de ' + x.p.name }; }).concat(po.map(function (p) { return { label: 'Article « ' + p.title + ' » — blog de ' + p.author, post: p.id, q: p.title, k: p.kind }; })).concat(fin.map(function (p) { return { label: 'Mise à jour : ' + p.upd }; }));
-      return res({ found: true, answer: (fin.length ? 'Attention : ' + fin.map(function (p) { return '« ' + p.title + ' » est terminé (' + p.upd + ').'; }).join(' ') : ''), matches: scored.map(function (x) { return x.p; }), posts: po, sources: srcs });
+      return res({ found: true, answer: (fin.length ? 'Attention : ' + fin.map(function (p) { return '« ' + p.title + ' » est terminé (' + p.upd + ').'; }).join(' ') : ''), matches: scored.map(function (x) { return x.p; }), posts: po, shop: shop, sources: srcs });
     }
     if (path === '/api/vision' && m === 'POST') {
       var vr = await real('/api/vision', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + sess().access_token }, body: opts.body });
@@ -1087,6 +1092,11 @@ body:has(#view-chat.active.started){background:#000}
     const w = wordsOf(x.title).map(nrm).join(' '), when = ago(x.date);
     return `<figure class="g-card" data-w=" ${esc(w)} "><div class="g-pic"><img src="${esc(x.src)}" alt="${esc(x.title)}" data-src="${esc(x.src)}">${sideBadge(x.src)}${when ? `<span class="g-ago">${esc(when)}</span>` : ''}</div><figcaption><span class="g-txt">${x.ref == null ? `<span class="g-cap">${esc(x.title)}</span>` : `<button type="button" class="g-cap" data-ref="${x.ref}">${esc(x.title)}</button>`}<span class="g-who">${esc(x.who)}</span></span><button type="button" class="g-bm" data-bm="${esc(x.src)}" data-t="${esc(x.title)}" data-n="${esc(x.who)}" data-d="${esc(x.date || '')}" aria-label="Enregistrer l’image">${BM}</button></figcaption></figure>`;
   }
+  function shopPanel(named, shop, toks) {
+    const offers = named.filter(m => m.offer).map(m => `<div class="g-item">${headHtml(m.name, m.user_id, String(m.avatar || '').split('|').filter(Boolean)[0])}<p class="g-offer">${esc(m.offer)}</p></div>`);
+    const html = shop.map(p => postItem(p, toks)).join('') + offers.join('');
+    return `<div data-panel="shop" hidden>${html || '<p class="g-empty muted">Aucun produit ou service pour le moment.</p>'}</div>`;
+  }
   function resultsHtml(r, query) {
     const posts = r.posts || [], all = r.matches || [];
     if (!posts.length && !all.length) return '<span class="src">Source : blogs NeXt (aucun résultat trouvé).</span>';
@@ -1102,7 +1112,7 @@ body:has(#view-chat.active.started){background:#000}
     imgs.forEach(x => new Set(wordsOf(x.title)).forEach(w => { const k = nrm(w); if (k.length < 4 || toks.includes(k) || ['avec', 'pour', 'dans', 'vente', 'vends'].includes(k)) return; const c = seen.get(k) || { k, label: w, src: x.src, n: 0 }; c.n++; seen.set(k, c); }));
     const chips = [...seen.values()].filter(c => c.n < imgs.length).sort((a, b) => b.n - a.n).slice(0, 6)
       .map(c => `<button type="button" class="g-chip" data-chip="${esc(c.k)}"><img src="${esc(c.src)}" alt="">${esc(c.label.charAt(0).toUpperCase() + c.label.slice(1))}</button>`).join('') + `<button type="button" class="g-chip" data-chip="*"><span class="g-ico">${BM}</span>Enregistrées</button>`;
-    return `<div class="gres"><div class="g-tabs" role="tablist"><button type="button" class="g-tab on" data-tab="all">Tous</button><button type="button" class="g-tab" data-tab="img">Images</button></div><div data-panel="all">${named.map(namedItem).join('') + posts.map(p => postItem(p, toks)).join('') + people.map(m => personItem(m, toks)).join('')}</div><div data-panel="img" hidden><div class="g-chips">${chips}</div><div class="g-grid g-main">${imgs.map(imgCard).join('')}</div><div class="g-grid g-saved" hidden></div><p class="g-empty muted"${imgs.length ? ' hidden' : ''}>Aucune image pour cette recherche.</p></div></div>`;
+    return `<div class="gres"><div class="g-tabs" role="tablist"><button type="button" class="g-tab on" data-tab="all">Tous</button><button type="button" class="g-tab" data-tab="img">Images</button>${named.length ? '<button type="button" class="g-tab" data-tab="shop">Produit / service</button>' : ''}</div><div data-panel="all">${named.map(namedItem).join('') + posts.map(p => postItem(p, toks)).join('') + people.map(m => personItem(m, toks)).join('')}</div><div data-panel="img" hidden><div class="g-chips">${chips}</div><div class="g-grid g-main">${imgs.map(imgCard).join('')}</div><div class="g-grid g-saved" hidden></div><p class="g-empty muted"${imgs.length ? ' hidden' : ''}>Aucune image pour cette recherche.</p></div>${named.length ? shopPanel(named, r.shop || [], toks) : ''}</div>`;
   }
   const savedKey = () => convKey().replace('convs', 'saved');
   const loadSaved = () => { try { return JSON.parse(localStorage.getItem(savedKey()) || '[]'); } catch (e) { return []; } };
@@ -1179,7 +1189,7 @@ body:has(#view-chat.active.started){background:#000}
   }
   thread.addEventListener('click', async e => {
     const b = e.target.closest('.acts [data-a]'); if (!b) return;
-    const bar = b.parentElement, bubble = bar.closest('.m-bot'), qtxt = bar.dataset.q || '', ans = (bubble ? bubble.innerText : '').replace(/Tous\s+Images\s*\n/, '').replace(/⋮/g, '').trim();
+    const bar = b.parentElement, bubble = bar.closest('.m-bot'), qtxt = bar.dataset.q || '', ans = (bubble ? bubble.innerText : '').replace(/Tous\s+Images(\s+Produit \/ service)?\s*\n/, '').replace(/⋮/g, '').trim();
     if (b.dataset.a === 'copy') { copyText(ans); return; }
     if (b.dataset.a === 'share') { const t = qtxt + '\n\n' + ans + '\n\nNeXt : ' + location.origin; if (navigator.share) { try { await navigator.share({ text: t }); } catch (er) {} } else copyText(t); return; }
     if (b.dataset.a === 'redo') { q.value = qtxt; grow(); $('#ask').requestSubmit(); return; }
